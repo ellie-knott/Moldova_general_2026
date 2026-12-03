@@ -50,10 +50,10 @@ attr(bop_feb_2021$varimax, "labels")
 attr(bop_oct_2020$B6_1, "labels")
 attr(bop_jun_2020$socioecon, "labels")
 attr(bop_dec_2019$B6_1, "labels")
-attr(bop_nov_2018$C5_9, "labels")
+attr(bop_nov_2018$E1, "labels")
 attr(bop_may_2018$B6_01, "labels")
 attr(bop_nov_2017$B6_1, "labels")
-attr(bop_nov_2017$D13, "label")
+attr(bop_nov_2017$C2_6, "labels")
 ```
 
 ```{r}
@@ -217,29 +217,29 @@ questionnaire_labels <- c("Romanian", "Russian")
 
 bop_sep_2026$Language_Questionnaire <- factor(bop_sep_2026$limba_interviu,
                                               levels = c(1:2),
-                                              labels = questionnaire_labels)
+                                              labels = c("Romanian", "Russian"))
 bop_sep_2025$Language_Questionnaire <- factor(bop_sep_2025$Lang, 
-                                              labels = questionnaire_labels)
+                                              labels = c("Romanian", "Russian"))
 bop_oct_2024$Language_Questionnaire <- factor(bop_oct_2024$S_12, 
-                                              labels = questionnaire_labels)
+                                              labels = c("Romanian", "Russian"))
 bop_aug_2023$Language_Questionnaire <- factor(bop_aug_2023$Lang, 
-                                              labels = questionnaire_labels)
+                                              labels = c("Romanian", "Russian"))
 bop_nov_2022$Language_Questionnaire <- factor(bop_nov_2022$Lang, 
-                                              labels = questionnaire_labels)
+                                              labels = c("Romanian", "Russian"))
 bop_feb_2021$Language_Questionnaire <- factor(bop_feb_2021$Lang, 
-                                              labels = questionnaire_labels)
+                                              labels = c("Romanian", "Russian"))
 bop_oct_2020$Language_Questionnaire <- factor(bop_oct_2020$S12, 
-                                              labels = questionnaire_labels)
+                                              labels = c("Russian", "Romanian"))
 bop_jun_2020$Language_Questionnaire <- factor(bop_jun_2020$S11, 
-                                              labels = questionnaire_labels)
+                                              labels = c("Romanian", "Russian"))
 bop_dec_2019$Language_Questionnaire <- factor(bop_dec_2019$S18, 
-                                              labels = questionnaire_labels)
+                                              labels = c("Romanian", "Russian"))
 bop_nov_2018$Language_Questionnaire <- factor(bop_nov_2018$S18, 
-                                              labels = questionnaire_labels)
+                                              labels = c("Russian", "Romanian"))
 bop_may_2018$Language_Questionnaire <- factor(bop_may_2018$Limba, 
-                                              labels = questionnaire_labels)
+                                              labels = c("Romanian", "Russian"))
 bop_nov_2017$Language_Questionnaire <- factor(bop_nov_2017$S18, 
-                                              labels = questionnaire_labels)
+                                              labels = c("Russian", "Romanian"))
 ```
 
 ## Languages @ Home
@@ -3962,4 +3962,6 @@ vars_weights <- c(
 
 ```{r}
 saveRDS(bop_panel, "BOP/bop_panel.rds")
+saveRDS(bop_nov_2018, "BOP/bop_nov_2018.rds")
+saveRDS(bop_feb_2021, "BOP/bop_feb_2021.rds")
 ```

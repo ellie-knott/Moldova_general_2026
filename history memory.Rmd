@@ -1,0 +1,381 @@
+---
+title: "history memory"
+output: html_document
+date: "2026-12-03"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE, echo = TRUE)
+require(dplyr)
+require(tidyr)
+require(ggplot2)
+require(forcats)
+require(modelsummary)
+require(lubridate)
+require(survey)
+require(psych)
+```
+
+The variables that relate to historical memory are only available for November 2018:
+`USSR_Attitude`
+`Regret_Collapse`
+`USSR_Today`
+`Soviet_CollapseImpact`
+`USSR_Reformed`
+`USSR_Referendum`
+
+```{r loading data}
+bop_nov_2018 <- readRDS("~/R Projects/MD General/BOP/bop_nov_2018.rds")
+```
+
+```{r NA-values}
+# getting rid of non-response values
+bop_nov_2018 <- bop_nov_2018 %>%
+  mutate(across(
+    where(~ is.character(.x) || is.factor(.x)),
+    ~ na_if(as.character(.x), "DK/NR")
+  ))
+
+bop_nov_2018 <- bop_nov_2018 %>%
+  mutate(across(
+    where(~ is.character(.x) || is.factor(.x)),
+    ~ na_if(as.character(.x), "DK")
+  ))
+
+bop_nov_2018 <- bop_nov_2018 %>%
+  mutate(across(
+    where(~ is.character(.x) || is.factor(.x)),
+    ~ na_if(as.character(.x), "NR")
+  ))
+```
+
+```{r}
+table(bop_nov_2018$USSR_Attitude, useNA = "ifany")
+table(bop_nov_2018$Regret_Collapse, useNA = "ifany")
+table(bop_nov_2018$USSR_Today, useNA = "ifany")
+table(bop_nov_2018$Soviet_CollapseImpact, useNA = "ifany")
+table(bop_nov_2018$USSR_Reformed, useNA = "ifany")
+table(bop_nov_2018$USSR_Referendum, useNA = "ifany")
+```
+
+```{r}
+nrow(bop_nov_2018)
+```
+
+1115 observations
+
+```{r}
+vars_demographics <- c(
+  "id", "wave", "date", "Age", "Age.f", "Gender", "Ethnicity",
+  "Language_Questionnaire", "Ecology", "Education", "Socioeconomic",
+  "Macro_Region"
+)
+```
+
+```{r}
+bop_memory <- bop_nov_2018 %>%
+  drop_na(all_of(vars_demographics)) %>%
+  drop_na(USSR_Attitude)
+
+nrow(bop_memory)
+
+bop_memory_USSRAt <- bop_nov_2018 %>%
+  drop_na(all_of(vars_demographics)) %>%
+  drop_na(USSR_Attitude)
+
+nrow(bop_memory_USSRAt)
+```
+
+1113 observations vs 1113 observations
+
+```{r}
+bop_memory <- bop_memory %>%
+  drop_na(Regret_Collapse)
+
+nrow(bop_memory)
+
+bop_memory_regret <- bop_nov_2018 %>%
+  drop_na(all_of(vars_demographics)) %>%
+  drop_na(Regret_Collapse)
+
+nrow(bop_memory_regret)
+```
+
+834 observations vs 834 observations
+
+```{r}
+bop_memory <- bop_memory %>%
+  drop_na(USSR_Today)
+
+nrow(bop_memory)
+
+bop_memory_USSRTod <- bop_nov_2018 %>%
+  drop_na(all_of(vars_demographics)) %>%
+  drop_na(USSR_Today)
+
+nrow(bop_memory_USSRTod)
+```
+
+760 observations vs 839 observations
+
+```{r}
+bop_memory <- bop_memory %>%
+  drop_na(Soviet_CollapseImpact)
+
+nrow(bop_memory)
+
+bop_memory_SovCollapse <- bop_nov_2018 %>%
+  drop_na(all_of(vars_demographics)) %>%
+  drop_na(Soviet_CollapseImpact)
+
+nrow(bop_memory_SovCollapse)
+```
+
+727 observations vs 860 observations
+
+```{r}
+bop_memory <- bop_memory %>%
+  drop_na(USSR_Reformed)
+
+nrow(bop_memory)
+
+bop_memory_USSRReform <- bop_nov_2018 %>%
+  drop_na(all_of(vars_demographics)) %>%
+  drop_na(USSR_Reformed)
+
+nrow(bop_memory_USSRRef)
+```
+
+639 observations vs 804 observations
+
+```{r}
+bop_memory <- bop_memory %>%
+  drop_na(USSR_Referendum)
+
+nrow(bop_memory)
+
+bop_memory_USSRRef <- bop_nov_2018 %>%
+  drop_na(all_of(vars_demographics)) %>%
+  drop_na(USSR_Referendum)
+
+nrow(bop_memory_USSRRef)
+```
+
+611 observations vs 855 observations
+
+# Regression Analysis
+
+## USSR Attitude
+
+```{r}
+table(bop_memory_USSRAt$USSR_Attitude)
+prop.table(table(bop_memory_USSRAt$USSR_Attitude))
+```
+
+```{r}
+# changing reference categories
+bop_memory_USSRAt$Socioeconomic <- fct_relevel(bop_memory_USSRAt$Socioeconomic, "medium")
+bop_memory_USSRAt$Education <- fct_relevel(bop_memory_USSRAt$Education, "medium")
+bop_memory_USSRAt$Macro_Region <- fct_relevel(bop_memory_USSRAt$Macro_Region, "Centre")
+bop_memory_USSRAt$Ethnicity <- fct_relevel(bop_memory_USSRAt$Ethnicity, "Moldovan")
+
+# making numeric variables
+bop_memory_USSRAt$USSR_Attitude <- as.numeric(bop_memory_USSRAt$USSR_Attitude)
+
+bop_svy.memory <- svydesign(id = ~1, weights = ~Weights, data = bop_memory_USSRAt)
+```
+
+```{r}
+model <- svyglm(USSR_Attitude ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory)
+
+model2 <- svyglm(I(USSR_Attitude == 1) ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory, family = quasibinomial())
+
+modelsummary(list(model, model2), stars = TRUE, exponentiate = TRUE)
+```
+## Regret Collapse
+```{r}
+table(bop_memory_regret$Regret_Collapse)
+prop.table(table(bop_memory_regret$Regret_Collapse))
+```
+
+```{r}
+# changing reference categories
+bop_memory_regret$Socioeconomic <- fct_relevel(bop_memory_regret$Socioeconomic, "medium")
+bop_memory_regret$Education <- fct_relevel(bop_memory_regret$Education, "medium")
+bop_memory_regret$Macro_Region <- fct_relevel(bop_memory_regret$Macro_Region, "Centre")
+bop_memory_regret$Language_Questionnaire <- fct_relevel(bop_memory_regret$Language_Questionnaire, "Romanian")
+
+# making numeric variables
+bop_memory_regret$Regret_Collapse <- factor(bop_memory_regret$Regret_Collapse)
+bop_memory_regret$Regret_Collapse.n <- as.numeric(bop_memory_regret$Regret_Collapse) - 1
+
+
+bop_svy.memory_regret <- svydesign(id = ~1, weights = ~Weights, data = bop_memory_regret)
+```
+
+```{r}
+model3 <- svyglm(I(Regret_Collapse == "Regret")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_regret, family=quasibinomial())
+
+modelsummary(model3, exponentiate = TRUE, stars = TRUE)
+```
+
+## USSR Attitude
+
+```{r}
+table(bop_memory_USSRTod$USSR_Today)
+prop.table(table(bop_memory_USSRTod$USSR_Today))
+
+mean(bop_memory_USSRTod$USSR_Today)
+sd(bop_memory_USSRTod$USSR_Today)
+```
+
+```{r}
+# changing reference categories
+
+bop_memory_USSRTod$Socioeconomic <- fct_relevel(bop_memory_USSRTod$Socioeconomic, "medium")
+bop_memory_USSRTod$Education <- fct_relevel(bop_memory_USSRTod$Education, "medium")
+bop_memory_USSRTod$Macro_Region <- fct_relevel(bop_memory_USSRTod$Macro_Region, "Centre")
+bop_memory_USSRTod$Ethnicity <- fct_relevel(bop_memory_USSRTod$Ethnicity, "Moldovan")
+
+# making numeric variables
+bop_memory_USSRTod$USSR_Today <- as.numeric(bop_memory_USSRTod$USSR_Today)
+
+bop_svy.memory_USSRTod <- svydesign(id = ~1, weights = ~Weights, data = bop_memory_USSRTod)
+```
+
+```{r}
+model4 <- svyglm(USSR_Today ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_USSRTod)
+
+summary(model4)
+```
+
+## USSR Collapse
+
+```{r}
+table(bop_memory_SovCollapse$Soviet_CollapseImpact)
+prop.table(table(bop_memory_SovCollapse$Soviet_CollapseImpact))
+
+mean(bop_memory_SovCollapse$Soviet_CollapseImpact)
+sd(bop_memory_SovCollapse$Soviet_CollapseImpact)
+```
+
+```{r}
+# changing reference categories
+
+bop_memory_SovCollapse$Socioeconomic <- fct_relevel(bop_memory_SovCollapse$Socioeconomic, "medium")
+bop_memory_SovCollapse$Education <- fct_relevel(bop_memory_SovCollapse$Education, "medium")
+bop_memory_SovCollapse$Macro_Region <- fct_relevel(bop_memory_SovCollapse$Macro_Region, "Centre")
+bop_memory_SovCollapse$Ethnicity <- fct_relevel(bop_memory_SovCollapse$Ethnicity, "Moldovan")
+
+# making numeric variables
+bop_memory_SovCollapse$Soviet_CollapseImpact <- as.numeric(bop_memory_SovCollapse$Soviet_CollapseImpact)
+
+bop_svy.memory_SovCollapse <- svydesign(id = ~1, weights = ~Weights, data = bop_memory_SovCollapse)
+```
+
+```{r}
+model5 <- svyglm(Soviet_CollapseImpact ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_SovCollapse)
+
+summary(model5)
+```
+
+## USSR Reformation
+
+```{r}
+table(bop_memory_USSRReform$USSR_Reformed)
+prop.table(table(bop_memory_USSRReform$USSR_Reformed))
+```
+
+```{r}
+# changing reference categories
+
+bop_memory_USSRReform$Socioeconomic <- fct_relevel(bop_memory_USSRReform$Socioeconomic, "medium")
+bop_memory_USSRReform$Education <- fct_relevel(bop_memory_USSRReform$Education, "medium")
+bop_memory_USSRReform$Macro_Region <- fct_relevel(bop_memory_USSRReform$Macro_Region, "Centre")
+bop_memory_USSRReform$Ethnicity <- fct_relevel(bop_memory_USSRReform$Ethnicity, "Moldovan")
+
+bop_svy.memory_USSRReform <- svydesign(id = ~1, weights = ~Weights, data = bop_memory_USSRReform)
+```
+
+```{r}
+model6 <- svyglm(I(USSR_Reformed == "Would Like")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_USSRReform, family=quasibinomial())
+
+summary(model6, exponentiate = TRUE)
+```
+
+
+## USSR Referendum
+
+```{r}
+table(bop_memory_USSRRef$USSR_Referendum)
+prop.table(table(bop_memory_USSRRef$USSR_Referendum))
+```
+
+```{r}
+# changing reference categories
+
+bop_memory_USSRRef$Socioeconomic <- fct_relevel(bop_memory_USSRRef$Socioeconomic, "medium")
+bop_memory_USSRRef$Education <- fct_relevel(bop_memory_USSRRef$Education, "medium")
+bop_memory_USSRRef$Macro_Region <- fct_relevel(bop_memory_USSRRef$Macro_Region, "Centre")
+bop_memory_USSRRef$Ethnicity <- fct_relevel(bop_memory_USSRRef$Ethnicity, "Moldovan")
+
+bop_svy.memory_USSRRef <- svydesign(id = ~1, weights = ~Weights, data = bop_memory_USSRRef)
+```
+
+```{r}
+model7 <- svyglm(I(USSR_Referendum == "For") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_USSRRef, family=quasibinomial())
+
+summary(model7, exponentiate = TRUE)
+```
+
+```{r}
+# Summarising binomial models
+qb_models <- list(model2, model3, model6, model7)
+names(qb_models) <- c("Attitude Soviet Regime (Positive)", "Collapse (Regret)", "Soviet Reformation (Yes)", "Soviet Referendum (For)")
+modelsummary(qb_models, stars = TRUE, coef_map = coef_model)
+```
+
+# Narrative Summary ~ QB models
+
+Positive attitude to Soviet Regime
+- Age: higher = more
+- Ethnicity: Romanian, negative, Ukrainian and Russian, positive (though Ukr >)
+- Ecology: urban, negative
+
+Regret soviet collapse
+- Age: higher = more
+- Survey language Russian: positive
+- Ecology: urban, negative
+- Education: low, positive; high, negative
+
+Reform Soviet Union (yes)
+- Age: higher = more (except 75+)
+- Ethnicity: Romanian, negative; Ukrainian, positive
+- Survey language Russian: positive
+- Education: low, positive; high, negative
+
+Soviet Referendum (For)
+- Age: higher = more (except 75+)
+- Ethnicity: Romanian, negative; Ukrainian, positive
+- Survey language Russian: positive
+- Ecology: urban, negative
+- Education: high, negative
+
+
+```{r}
+# Summarising numeric models
+num_models <- list(model4, model5)
+names(num_models) <- c("Soviet Collapse Today", "Impact of Collapse on Moldova")
+modelsummary(num_models, stars = TRUE, coef_map = coef_model)
+```
+
+# Narrative Summary ~ GLM models
+
+Soviet Collapse Today (1-4)
+- Age: higher = more (except 75+)
+- Survey language Russian: positive
+
+Impact of Collapse on MD (1-4)
+- Age: higher = more for 45+
+- Survey language Russian: positive
+- Gagauzia, negative 

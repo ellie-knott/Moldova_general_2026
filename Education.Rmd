@@ -1,0 +1,217 @@
+---
+title: "Education"
+output: html_document
+date: "2026-12-03"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE, echo = TRUE)
+require(dplyr)
+require(tidyr)
+require(ggplot2)
+require(forcats)
+require(modelsummary)
+require(lubridate)
+require(survey)
+require(psych)
+```
+
+Variable of interest is `Education_Satisfaction`
+
+```{r coef-map}
+coef_model <- c(
+  "Age" = "Age (per year)",
+  "Age.f30-44" = "30-44 years",
+  "Age.f45-59" = "45-59 years",
+  "Age.f60-74" = "60-74 years",
+  "Age.f75+" = "75+ years",
+  "GenderWoman" = "Woman",
+  "EthnicityRomanian" = "Ethnicity: Romanian",
+  "EthnicityRussian" = "Ethnicity: Russian",
+  "EthnicityUkrainian" = "Ethnicity: Ukrainian",
+  "EthnicityGagauz" = "Ethnicity: Gagauz",
+  "EthnicityBulgarian" = "Ethnicity: Bulgarian",
+  "EthnicityOther" = "Ethnicity: Other",
+  "Language_QuestionnaireRussian" = "Survey Language: Russian",
+  "EthnicityGagauz:Language_QuestionnaireRussian" = "Gagauz Ethnicity x Russian Language",
+  "EthnicityMoldovan:Language_QuestionnaireRussian " = "Moldovan Ethnicity x Russian Language",
+  "EthnicityOther:Language_QuestionnaireRussian   " = "Other Ethnicity x Russian Language",
+  "EthnicityRomanian:Language_QuestionnaireRussian" = "Romanian Ethnicity x Russian Language",
+  "EthnicityRussian:Language_QuestionnaireRussian" = "Russian Ethnicity x Russian Language",
+  "EthnicityUkrainian:Language_QuestionnaireRussian" = "Ukrainian Ethnicity x Russian Language",
+  "HomeLanguage_Romanian_bin" = "Home Language: Romanian",
+    "HomeLanguage_Russian_bin" = "Home Language: Russian",
+  "HomeLanguage_Ukrainian_bin" = "Home Language: Ukrainian",
+  "HomeLanguage_Gagauz_bin" = "Home Language: Gagauz",
+  "Macro_RegionCentre" = "Region: Centre",
+  "Macro_RegionNorth" = "Region: North",
+  "Macro_RegionSouth" = "Region: South",
+  "Macro_RegionGagauzia" = "Region: Gagauzia",
+  "Ecologyrural" = "Rural",
+  "Ecologyurban" = "Urban",
+  "Educationlow" = "Education: low",
+  "Educationhigh" = "Education: high",
+  "Socioeconomiclow" = "Socioeconomic: low",
+  "Socioeconomichigh" = "Socioeconomic: high",
+  "year" = "Year"
+)
+```
+
+```{r loading-data}
+bop_panel <- readRDS("~/R Projects/MD General/BOP/bop_panel.rds")
+```
+
+```{r}
+bop_panel$year <- year(bop_panel$date)
+bop_panel$year.f <- as.factor(bop_panel$year)
+bop_panel$wave <- as.factor(bop_panel$wave)
+bop_panel$date <- as.Date(bop_panel$date)
+
+# make all DK/NR values NA
+bop_panel <- bop_panel %>%
+  mutate(across(
+    where(~ is.character(.x) || is.factor(.x)),
+    ~ na_if(as.character(.x), "DK/NR")
+  ))
+
+# making numeric
+bop_panel$Education_Satisfaction <- as.numeric(bop_panel$Education_Satisfaction)
+```
+
+```{r}
+table(bop_panel$Education_Satisfaction, useNA="ifany")
+```
+
+```{r}
+# Identifiers and demographics
+vars_demographics <- c(
+  "id", "wave", "date", "Age", "Age.f", "Gender", "Ethnicity",
+  "Language_Questionnaire", "Ecology", "Education", "Socioeconomic",
+  "Macro_Region"
+)
+```
+
+```{r}
+bop_panel.edu <- bop_panel %>%
+  drop_na(all_of(vars_demographics)) %>%
+  drop_na(Education_Satisfaction)
+```
+
+```{r}
+table(bop_panel.edu$Education_Satisfaction, useNA="ifany")
+```
+
+## Longitudinal
+
+```{r}
+bop_panel.edu %>%
+  group_by(date) %>%
+  summarise(
+    Education_Satisfaction_mean = mean(Education_Satisfaction, na.rm = TRUE),
+    Education_Satisfaction_sd = sd(Education_Satisfaction, na.rm = TRUE),
+    Education_Satisfaction_n = sum(!is.na(Education_Satisfaction)),
+    Education_Satisfaction_se = Education_Satisfaction_sd / sqrt(Education_Satisfaction_n),
+    Education_Satisfaction_lower = Education_Satisfaction_mean - 1.96 * Education_Satisfaction_se,
+    Education_Satisfaction_upper = Education_Satisfaction_mean + 1.96 * Education_Satisfaction_se
+  ) %>%
+  pivot_longer(
+    cols = c(
+      Education_Satisfaction_mean, Education_Satisfaction_lower,
+      Education_Satisfaction_upper
+    ),
+    names_to = c("Education_Satisfaction", ".value"),
+    names_pattern = "(Education_Satisfaction)_(.*)"
+  ) %>%
+  ggplot(aes(x = date, y = mean)) +
+  geom_smooth(se = FALSE, method = lm, color = "darkgrey", linetype = 3, alpha = 0.5) +
+  geom_ribbon(aes(ymin = lower, ymax = upper),
+    alpha = 0.15, color = NA
+  ) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  scale_y_reverse(limits = c(1, 4)) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    x = "Date",
+    y = "Score (Mean)"
+  )
+```
+
+- Slight upward trend on education satisfaction over time 
+
+# Regression analysis
+```{r}
+# changing reference categories
+bop_panel.edu$Socioeconomic <- fct_relevel(bop_panel.edu$Socioeconomic, "medium")
+bop_panel.edu$Education <- fct_relevel(bop_panel.edu$Education, "medium")
+bop_panel.edu$Macro_Region <- fct_relevel(bop_panel.edu$Macro_Region, "Centre")
+
+bop_syv.edu <- svydesign(id = ~1, weights = ~Weights, data = bop_panel.edu)
+```
+
+```{r}
+model <- svyglm(Education_Satisfaction ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + factor(year), design = bop_syv.edu)
+
+summary(model)
+```
+```{r}
+model <- svyglm(Education_Satisfaction ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + factor(year), design = bop_syv.edu)
+
+summary(model)
+```
+
+```{r}
+model2 <- svyglm(Education_Satisfaction ~ Age.f + Gender + Ethnicity * Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + factor(year), design = bop_syv.edu)
+
+summary(model2)
+```
+
+```{r}
+edu_models <- list(model, model2)
+
+modelsummary(edu_models, stars = TRUE, coef_map = coef_model)
+```
+
+## Drilling into Language
+
+```{r}
+bop_panel <- bop_panel %>%
+  mutate(across(c(HomeLanguage_Moldovan, HomeLanguage_Romanian, HomeLanguage_Russian,
+                  HomeLanguage_Ukrainian, HomeLanguage_Gagauz, HomeLanguage_Other),
+                ~ as.integer(.x == "Mentioned"),
+                .names = "{.col}_bin"))
+```
+
+```{r}
+vars_language <- c(
+  "HomeLanguage_Moldovan_bin", "HomeLanguage_Romanian_bin", "HomeLanguage_Russian_bin",
+  "HomeLanguage_Ukrainian_bin", "HomeLanguage_Gagauz_bin")
+```
+
+```{r}
+bop_panel.edu_lang <- bop_panel %>%
+  drop_na(all_of(vars_language)) %>%
+  drop_na(all_of(vars_demographics)) %>%
+  drop_na(Education_Satisfaction)
+```
+
+```{r}
+bop_panel.edu_lang$Socioeconomic <- fct_relevel(bop_panel.edu_lang$Socioeconomic, "medium")
+bop_panel.edu_lang$Education <- fct_relevel(bop_panel.edu_lang$Education, "medium")
+bop_panel.edu_lang$Macro_Region <- fct_relevel(bop_panel.edu_lang$Macro_Region, "Centre")
+
+bop_svy.edu_lang <- svydesign(id = ~1, weights = ~Weights, data = bop_panel.edu_lang)
+```
+
+```{r}
+lang_model <- svyglm(Education_Satisfaction ~ Age.f + Gender + Ethnicity + HomeLanguage_Moldovan_bin + HomeLanguage_Romanian_bin + HomeLanguage_Russian_bin + HomeLanguage_Ukrainian_bin + HomeLanguage_Gagauz_bin + Ecology + Education + Socioeconomic + Macro_Region + factor(year), design = bop_svy.edu_lang)
+
+summary(lang_model)
+```
+
+```{r}
+edu_models2 <- list(model, model2, lang_model)
+
+modelsummary(edu_models2, stars = TRUE, coef_map = coef_model)
+```

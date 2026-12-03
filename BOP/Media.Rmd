@@ -137,8 +137,6 @@ freq_scale <- c(
   "Rarely"       = 1
 )
 
-bop_panel$Newspapers_HowOften.n <- as.numeric(fct_rev(bop_panel$Newspapers_HowOften))
-
 bop_panel <- bop_panel %>%
   mutate(
     Newspapers_HowOften.n = as.numeric(fct_rev(fct_relevel(Newspapers_HowOften, names(freq_scale)))),
