@@ -19,6 +19,7 @@ require(factoextra)
 ```{r}
 # loading data
 bop_sep_2026 <- read_sav("BOP/Surveys/Baza de date BOP_1809.sav")
+bop_sep_2026_2 <- read_sav("BOP/Surveys/baza-de-date-BOP-2026.sav")
 bop_sep_2025 <- read_sav("BOP/Surveys/DB_BOP_IPP_09_2025_1.SAV")
 bop_oct_2024 <- read_sav("BOP/Surveys/BOP_2024.10.SAV")
 bop_aug_2023 <- read_sav("BOP/Surveys/MD_BOP_August_2023_cleaned.sav")
