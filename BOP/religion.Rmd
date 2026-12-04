@@ -126,8 +126,45 @@ bop_panel <- bop_panel %>%
     ~ na_if(as.character(.x), "DK/NR")
   ))
 
+bop_panel <- bop_panel %>%
+  mutate(across(
+    where(~ is.character(.x) || is.factor(.x)),
+    ~ na_if(as.character(.x), "NR")
+  ))
+
+
 # making numeric
 bop_panel$Church_Trust <- as.numeric(bop_panel$Church_Trust)
+
+```
+
+```{r}
+# geopolitical variables -> binary
+
+bop_panel$Eurasia_For <- ifelse(bop_panel$Eurasia %in% "For", 1, 0)
+bop_panel$EU_For <- ifelse(bop_panel$EU %in% "For", 1, 0)
+bop_panel$EU_rels <- as.numeric(bop_panel$EU_rels)
+bop_panel$Russia_rels <- as.numeric(bop_panel$Russia_rels)
+bop_panel$Romania_rels <- as.numeric(bop_panel$Romania_rels)
+
+
+bop_panel <- bop_panel %>%
+  mutate(EU_rels_good = case_when(
+    EU_rels < 3 ~ 1L,
+    TRUE  ~ 0L    
+  ))
+
+bop_panel <- bop_panel %>%
+  mutate(Russia_rels_good = case_when(
+    Russia_rels < 3 ~ 1L,
+    TRUE  ~ 0L      
+  ))
+
+bop_panel <- bop_panel %>%
+  mutate(Romania_rels_good = case_when(
+    Romania_rels < 3 ~ 1L,
+    TRUE  ~ 0L      
+  ))
 ```
 
 ```{r}
@@ -139,7 +176,8 @@ table(bop_panel$Church_Trust, useNA="ifany")
 vars_demographics <- c(
   "id", "wave", "date", "Age", "Age.f", "Gender", "Ethnicity",
   "Language_Questionnaire", "Ecology", "Education", "Socioeconomic",
-  "Macro_Region"
+  "Macro_Region", "Eurasia_For", "EU_For", "EU_rels_good", "Russia_rels_good",
+  "Romania_rels_good"
 )
 ```
 
@@ -147,6 +185,11 @@ vars_demographics <- c(
 bop_panel.religion <- bop_panel %>%
   drop_na(all_of(vars_demographics)) %>%
   drop_na(Church_Trust)
+```
+
+```{r}
+nrow(bop_panel)
+nrow(bop_panel.religion)
 ```
 
 ```{r}
@@ -201,6 +244,7 @@ bop_panel.religion %>%
 # changing reference categories
 bop_panel.religion$Socioeconomic <- fct_relevel(bop_panel.religion$Socioeconomic, "medium")
 bop_panel.religion$Education <- fct_relevel(bop_panel.religion$Education, "medium")
+bop_panel.religion$Ethnicity <- fct_relevel(bop_panel.religion$Ethnicity, "Moldovan")
 
 bop_svy.religion <- svydesign(id = ~1, weights = ~Weights, data = bop_panel.religion)
 ```
@@ -215,6 +259,21 @@ summary(model)
 model2 <- svyglm(Church_Trust ~ Age + Gender + Ethnicity * Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + factor(year), design = bop_svy.religion)
 
 summary(model2)
+```
+
+
+### Geopolitics
+```{r}
+geopolitics_models <- list(
+  "demographics" = svyglm(Church_Trust ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + factor(year), design = bop_svy.religion),
+  "Vote for: EU" = svyglm(Church_Trust ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_For + factor(year), design = bop_svy.religion),
+  "Vote for: Eurasia" = svyglm(Church_Trust ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Eurasia_For + factor(year), design = bop_svy.religion),
+  "Good EU Relations" = svyglm(Church_Trust ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_rels_good + factor(year), design = bop_svy.religion),
+  "Good Russia Relations" = svyglm(Church_Trust ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Russia_rels_good + factor(year), design = bop_svy.religion),
+  "Good Romania Relations" = svyglm(Church_Trust ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Romania_rels_good + factor(year), design = bop_svy.religion)
+)
+
+modelsummary(geopolitics_models, stars = TRUE)
 ```
 
 ```{r}
@@ -375,6 +434,35 @@ bop_nov_2018 <- bop_nov_2018 %>%
 ```
 
 ```{r}
+# geopolitical variables -> binary
+
+bop_nov_2018$Eurasia_For <- ifelse(bop_nov_2018$Eurasia %in% "For", 1, 0)
+bop_nov_2018$EU_For <- ifelse(bop_nov_2018$EU %in% "For", 1, 0)
+bop_nov_2018$EU_rels <- as.numeric(bop_nov_2018$EU_rels)
+bop_nov_2018$Russia_rels <- as.numeric(bop_nov_2018$Russia_rels)
+bop_nov_2018$Romania_rels <- as.numeric(bop_nov_2018$Romania_rels)
+
+
+bop_nov_2018 <- bop_nov_2018 %>%
+  mutate(EU_rels_good = case_when(
+    EU_rels < 3 ~ 1L,
+    TRUE  ~ 0L    
+  ))
+
+bop_nov_2018 <- bop_nov_2018 %>%
+  mutate(Russia_rels_good = case_when(
+    Russia_rels < 3 ~ 1L,
+    TRUE  ~ 0L      
+  ))
+
+bop_nov_2018 <- bop_nov_2018 %>%
+  mutate(Romania_rels_good = case_when(
+    Romania_rels < 3 ~ 1L,
+    TRUE  ~ 0L      
+  ))
+```
+
+```{r}
 bop_2018_religion_U <- bop_nov_2018 %>%
   drop_na(all_of(vars_demographics)) %>%
   drop_na(UOC_Independence) %>%
@@ -414,6 +502,30 @@ model_UOC_Indep <- svyglm(UOC_Independence ~ Age + Gender + Ethnicity + Language
 
 summary(model_UOC_Indep, stars = TRUE)
 ```
+
+### Geopolitics
+```{r}
+geopolitics_models_UOC <- list(
+  "demographics" = svyglm(UOC_Independence ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.2018_religion_U),
+  "Vote for: EU" = svyglm(UOC_Independence ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_For, design = bop_svy.2018_religion_U),
+  "Vote for: Eurasia" = svyglm(UOC_Independence ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Eurasia_For, design = bop_svy.2018_religion_U),
+  "Good EU Relations" = svyglm(UOC_Independence ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_rels_good, design = bop_svy.2018_religion_U),
+  "Good Russia Relations" = svyglm(UOC_Independence ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Russia_rels_good, design = bop_svy.2018_religion_U),
+  "Good Romania Relations" = svyglm(UOC_Independence ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Romania_rels_good, design = bop_svy.2018_religion_U)
+)
+
+modelsummary(geopolitics_models_UOC, stars = TRUE)
+```
+
+```{r}
+church_models <- list(model, model2)
+
+modelsummary(church_models, stars = TRUE, coef_map = coef_model)
+```
+
+------
+
+
 ## Regression analysis - MOC
 ```{r}
 bop_2018_religion_M$Socioeconomic <- fct_relevel(bop_2018_religion_M$Socioeconomic, "medium")
@@ -429,6 +541,21 @@ bop_svy.2018_religion_M <- svydesign(id = ~1, weights = ~Weights, data = bop_201
 model_MOC_Indep <- svyglm(MOC_Independence ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.2018_religion_M)
 
 summary(model_MOC_Indep, stars = TRUE)
+```
+
+### Geopolitics
+
+```{r}
+geopolitics_models_MOC <- list(
+  "demographics" = svyglm(MOC_Independence ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.2018_religion_M),
+  "Vote for: EU" = svyglm(MOC_Independence ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_For, design = bop_svy.2018_religion_M),
+  "Vote for: Eurasia" = svyglm(MOC_Independence ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Eurasia_For, design = bop_svy.2018_religion_M),
+  "Good EU Relations" = svyglm(MOC_Independence ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_rels_good, design = bop_svy.2018_religion_M),
+  "Good Russia Relations" = svyglm(MOC_Independence ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Russia_rels_good, design = bop_svy.2018_religion_M),
+  "Good Romania Relations" = svyglm(MOC_Independence ~ Age + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Romania_rels_good, design = bop_svy.2018_religion_M)
+)
+
+modelsummary(geopolitics_models_MOC, stars = TRUE)
 ```
 
 ## Regression analysis - UOC

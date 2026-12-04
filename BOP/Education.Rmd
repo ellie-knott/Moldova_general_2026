@@ -200,6 +200,7 @@ bop_panel.edu_lang <- bop_panel %>%
 bop_panel.edu_lang$Socioeconomic <- fct_relevel(bop_panel.edu_lang$Socioeconomic, "medium")
 bop_panel.edu_lang$Education <- fct_relevel(bop_panel.edu_lang$Education, "medium")
 bop_panel.edu_lang$Macro_Region <- fct_relevel(bop_panel.edu_lang$Macro_Region, "Centre")
+bop_panel.edu_lang$Education_Satisfaction <- as.numeric(bop_panel.edu_lang$Education_Satisfaction)
 
 bop_svy.edu_lang <- svydesign(id = ~1, weights = ~Weights, data = bop_panel.edu_lang)
 ```
