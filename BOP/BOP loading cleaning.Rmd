@@ -54,7 +54,7 @@ attr(bop_dec_2019$B6_1, "labels")
 attr(bop_nov_2018$E1, "labels")
 attr(bop_may_2018$B6_01, "labels")
 attr(bop_nov_2017$B6_1, "labels")
-attr(bop_nov_2017$C2_6, "labels")
+attr(bop_nov_2017$D1_3, "labels")
 ```
 
 ```{r}
