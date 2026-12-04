@@ -141,6 +141,11 @@ macro.regional_full <- macro.regional_lyceums %>%
   left_join(macro.regional_dispersion, by = c("Macro.Region", "Year"))
 ```
 
+```{r}
+national_mean <- lyceums %>%
+  group_by(Year) %>%
+  summarise(nat_mean = weighted.mean(Average.grade, w = Total.candidates), .groups = "drop")
+```
 
 #### Plots
 ```{r}
@@ -179,11 +184,6 @@ lyceums %>%
 
 
 ### Deviation from National mean
-```{r}
-national_mean <- lyceums %>%
-  group_by(Year) %>%
-  summarise(nat_mean = weighted.mean(Average.grade, w = Total.candidates), .groups = "drop")
-```
 
 ```{r}
 gap <-  macro.regional_full %>%
