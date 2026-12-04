@@ -425,14 +425,6 @@ Soviet Referendum (For)
 - Ecology: urban, negative
 - Education: high, negative
 
-
-```{r}
-# Summarising numeric models
-num_models <- list(model4, model5)
-names(num_models) <- c("Soviet Collapse Today", "Impact of Collapse on Moldova")
-modelsummary(num_models, stars = TRUE, coef_map = coef_model)
-```
-
 # Narrative Summary ~ GLM models
 
 Soviet Collapse Today (1-4)
