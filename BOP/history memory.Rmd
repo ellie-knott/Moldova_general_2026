@@ -62,19 +62,19 @@ bop_nov_2018$Romania_rels <- as.numeric(bop_nov_2018$Romania_rels)
 bop_nov_2018 <- bop_nov_2018 %>%
   mutate(EU_rels_good = case_when(
     EU_rels < 3 ~ 1L,
-    TRUE  ~ 0L    
+    TRUE ~ 0L
   ))
 
 bop_nov_2018 <- bop_nov_2018 %>%
   mutate(Russia_rels_good = case_when(
     Russia_rels < 3 ~ 1L,
-    TRUE  ~ 0L      
+    TRUE ~ 0L
   ))
 
 bop_nov_2018 <- bop_nov_2018 %>%
   mutate(Romania_rels_good = case_when(
     Romania_rels < 3 ~ 1L,
-    TRUE  ~ 0L      
+    TRUE ~ 0L
   ))
 ```
 
@@ -103,7 +103,7 @@ prop.table(table(bop_nov_2018$Language_Questionnaire))
 vars_demographics <- c(
   "id", "wave", "date", "Age", "Age.f", "Gender", "Ethnicity",
   "Language_Questionnaire", "Ecology", "Education", "Socioeconomic",
-  "Macro_Region", "EU_For", "Eurasia_For", "EU_rels_good", 
+  "Macro_Region", "EU_For", "Eurasia_For", "EU_rels_good",
   "Russia_rels_good", "Romania_rels_good"
 )
 ```
@@ -223,7 +223,7 @@ bop_svy.memory <- svydesign(id = ~1, weights = ~Weights, data = bop_memory_USSRA
 
 ```{r}
 USSR_models <- list(
-  "demographics" =  svyglm(I(USSR_Attitude == 1) ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory, family = quasibinomial()),
+  "demographics" = svyglm(I(USSR_Attitude == 1) ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory, family = quasibinomial()),
   "Vote for EU" = svyglm(I(USSR_Attitude == 1) ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_For, design = bop_svy.memory, family = quasibinomial()),
   "Vote for Eurasia" = svyglm(I(USSR_Attitude == 1) ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Eurasia_For, design = bop_svy.memory, family = quasibinomial()),
   "Good relations with EU" = svyglm(I(USSR_Attitude == 1) ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_rels_good, design = bop_svy.memory, family = quasibinomial()),
@@ -255,12 +255,12 @@ bop_svy.memory_regret <- svydesign(id = ~1, weights = ~Weights, data = bop_memor
 
 ```{r}
 Regret_models <- list(
-  "demographics" =  svyglm(I(Regret_Collapse == "Regret")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_regret, family=quasibinomial()),
-  "Vote for EU" = svyglm(I(Regret_Collapse == "Regret")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_For, design = bop_svy.memory_regret, family=quasibinomial()),
-  "Vote for Eurasia" = svyglm(I(Regret_Collapse == "Regret")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Eurasia_For, design = bop_svy.memory_regret, family=quasibinomial()),
-  "Good relations with EU" = svyglm(I(Regret_Collapse == "Regret")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_rels_good, design = bop_svy.memory_regret, family=quasibinomial()),
-  "Good relations with Romania" = svyglm(I(Regret_Collapse == "Regret")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Romania_rels_good, design = bop_svy.memory_regret, family=quasibinomial()),
-  "Good relations with Russia" = svyglm(I(Regret_Collapse == "Regret")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Russia_rels_good, design = bop_svy.memory_regret, family=quasibinomial())
+  "demographics" = svyglm(I(Regret_Collapse == "Regret") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_regret, family = quasibinomial()),
+  "Vote for EU" = svyglm(I(Regret_Collapse == "Regret") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_For, design = bop_svy.memory_regret, family = quasibinomial()),
+  "Vote for Eurasia" = svyglm(I(Regret_Collapse == "Regret") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Eurasia_For, design = bop_svy.memory_regret, family = quasibinomial()),
+  "Good relations with EU" = svyglm(I(Regret_Collapse == "Regret") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_rels_good, design = bop_svy.memory_regret, family = quasibinomial()),
+  "Good relations with Romania" = svyglm(I(Regret_Collapse == "Regret") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Romania_rels_good, design = bop_svy.memory_regret, family = quasibinomial()),
+  "Good relations with Russia" = svyglm(I(Regret_Collapse == "Regret") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Russia_rels_good, design = bop_svy.memory_regret, family = quasibinomial())
 )
 modelsummary(Regret_models, stars = TRUE, exponentiate = TRUE)
 ```
@@ -291,12 +291,12 @@ bop_svy.memory_USSRTod <- svydesign(id = ~1, weights = ~Weights, data = bop_memo
 
 ```{r}
 USSR_Today_models <- list(
-  "demographics" =  svyglm(USSR_Today ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_USSRTod),
+  "demographics" = svyglm(USSR_Today ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_USSRTod),
   "Vote for EU" = svyglm(USSR_Today ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_For, design = bop_svy.memory_USSRTod),
   "Vote for Eurasia" = svyglm(USSR_Today ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Eurasia_For, design = bop_svy.memory_USSRTod),
   "Good relations with EU" = svyglm(USSR_Today ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_rels_good, design = bop_svy.memory_USSRTod),
   "Good relations with Romania" = svyglm(USSR_Today ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Romania_rels_good, design = bop_svy.memory_USSRTod),
-  "Good relations with Russia" = svyglm(USSR_Today  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Russia_rels_good, design = bop_svy.memory_USSRTod)
+  "Good relations with Russia" = svyglm(USSR_Today ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Russia_rels_good, design = bop_svy.memory_USSRTod)
 )
 
 modelsummary(USSR_Today_models, stars = TRUE)
@@ -327,12 +327,12 @@ bop_svy.memory_SovCollapse <- svydesign(id = ~1, weights = ~Weights, data = bop_
 
 ```{r}
 Soviet_CollapseImpact_models <- list(
-  "demographics" =  svyglm(Soviet_CollapseImpact ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_SovCollapse),
+  "demographics" = svyglm(Soviet_CollapseImpact ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_SovCollapse),
   "Vote for EU" = svyglm(Soviet_CollapseImpact ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_For, design = bop_svy.memory_SovCollapse),
   "Vote for Eurasia" = svyglm(Soviet_CollapseImpact ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Eurasia_For, design = bop_svy.memory_SovCollapse),
   "Good relations with EU" = svyglm(Soviet_CollapseImpact ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_rels_good, design = bop_svy.memory_SovCollapse),
   "Good relations with Romania" = svyglm(Soviet_CollapseImpact ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Romania_rels_good, design = bop_svy.memory_SovCollapse),
-  "Good relations with Russia" = svyglm(Soviet_CollapseImpact  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Russia_rels_good, design = bop_svy.memory_SovCollapse)
+  "Good relations with Russia" = svyglm(Soviet_CollapseImpact ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Russia_rels_good, design = bop_svy.memory_SovCollapse)
 )
 
 modelsummary(Soviet_CollapseImpact_models, stars = TRUE)
@@ -358,12 +358,12 @@ bop_svy.memory_USSRReform <- svydesign(id = ~1, weights = ~Weights, data = bop_m
 
 ```{r}
 USSR_Reformed_models <- list(
-  "demographics" =  svyglm(I(USSR_Reformed == "Would Like")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_USSRReform, family=quasibinomial()),
-  "Vote for EU" = svyglm(I(USSR_Reformed == "Would Like")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_For, design = bop_svy.memory_USSRReform, family=quasibinomial()),
-  "Vote for Eurasia" = svyglm(I(USSR_Reformed == "Would Like")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Eurasia_For, design = bop_svy.memory_USSRReform, family=quasibinomial()),
-  "Good relations with EU" = svyglm(I(USSR_Reformed == "Would Like") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_rels_good, design = bop_svy.memory_USSRReform, family=quasibinomial()),
-  "Good relations with Romania" = svyglm(I(USSR_Reformed == "Would Like")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Romania_rels_good, design = bop_svy.memory_USSRReform, family=quasibinomial()),
-  "Good relations with Russia" = svyglm(I(USSR_Reformed == "Would Like")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Russia_rels_good, design = bop_svy.memory_USSRReform, family=quasibinomial())
+  "demographics" = svyglm(I(USSR_Reformed == "Would Like") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_USSRReform, family = quasibinomial()),
+  "Vote for EU" = svyglm(I(USSR_Reformed == "Would Like") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_For, design = bop_svy.memory_USSRReform, family = quasibinomial()),
+  "Vote for Eurasia" = svyglm(I(USSR_Reformed == "Would Like") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Eurasia_For, design = bop_svy.memory_USSRReform, family = quasibinomial()),
+  "Good relations with EU" = svyglm(I(USSR_Reformed == "Would Like") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_rels_good, design = bop_svy.memory_USSRReform, family = quasibinomial()),
+  "Good relations with Romania" = svyglm(I(USSR_Reformed == "Would Like") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Romania_rels_good, design = bop_svy.memory_USSRReform, family = quasibinomial()),
+  "Good relations with Russia" = svyglm(I(USSR_Reformed == "Would Like") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Russia_rels_good, design = bop_svy.memory_USSRReform, family = quasibinomial())
 )
 modelsummary(USSR_Reformed_models, stars = TRUE, exponentiate = TRUE)
 ```
@@ -389,12 +389,12 @@ bop_svy.memory_USSRRef <- svydesign(id = ~1, weights = ~Weights, data = bop_memo
 
 ```{r}
 USSR_Referendum_For_models <- list(
-  "demographics" =  svyglm(I(USSR_Referendum == "For")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_USSRRef, family=quasibinomial()),
-  "Vote for EU" = svyglm(I(USSR_Referendum == "For")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_For, design = bop_svy.memory_USSRRef, family=quasibinomial()),
-  "Vote for Eurasia" = svyglm(I(USSR_Referendum == "For")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Eurasia_For, design = bop_svy.memory_USSRRef, family=quasibinomial()),
-  "Good relations with EU" = svyglm(I(USSR_Referendum == "For") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_rels_good, design = bop_svy.memory_USSRRef, family=quasibinomial()),
-  "Good relations with Romania" = svyglm(I(USSR_Referendum == "For")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Romania_rels_good, design = bop_svy.memory_USSRRef, family=quasibinomial()),
-  "Good relations with Russia" = svyglm(I(USSR_Referendum == "For")  ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Russia_rels_good, design = bop_svy.memory_USSRRef, family=quasibinomial())
+  "demographics" = svyglm(I(USSR_Referendum == "For") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region, design = bop_svy.memory_USSRRef, family = quasibinomial()),
+  "Vote for EU" = svyglm(I(USSR_Referendum == "For") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_For, design = bop_svy.memory_USSRRef, family = quasibinomial()),
+  "Vote for Eurasia" = svyglm(I(USSR_Referendum == "For") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Eurasia_For, design = bop_svy.memory_USSRRef, family = quasibinomial()),
+  "Good relations with EU" = svyglm(I(USSR_Referendum == "For") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + EU_rels_good, design = bop_svy.memory_USSRRef, family = quasibinomial()),
+  "Good relations with Romania" = svyglm(I(USSR_Referendum == "For") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Romania_rels_good, design = bop_svy.memory_USSRRef, family = quasibinomial()),
+  "Good relations with Russia" = svyglm(I(USSR_Referendum == "For") ~ Age.f + Gender + Ethnicity + Language_Questionnaire + Ecology + Education + Socioeconomic + Macro_Region + Russia_rels_good, design = bop_svy.memory_USSRRef, family = quasibinomial())
 )
 modelsummary(USSR_Referendum_For_models, stars = TRUE, exponentiate = TRUE)
 ```

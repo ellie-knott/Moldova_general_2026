@@ -18,7 +18,7 @@ moldova <- st_transform(moldova, 32635)
 centroids <- st_centroid((st_geometry(moldova)))
 
 chis <- which(grepl("Chi", moldova$NAME_1))[1]
-moldova$distance <- st_distance(centroids, centroids[chis])/1000
+moldova$distance <- st_distance(centroids, centroids[chis]) / 1000
 
 moldova$distance <- as.numeric(moldova$distance)
 ```

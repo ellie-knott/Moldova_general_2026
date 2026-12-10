@@ -44,17 +44,17 @@ coef_model <- c(
   "EthnicityRussian:Language_QuestionnaireRussian" = "Russian Ethnicity x Russian Language",
   "EthnicityUkrainian:Language_QuestionnaireRussian" = "Ukrainian Ethnicity x Russian Language",
   "HomeLanguage_Romanian_bin" = "Home Language: Romanian",
-    "HomeLanguage_Russian_bin" = "Home Language: Russian",
+  "HomeLanguage_Russian_bin" = "Home Language: Russian",
   "HomeLanguage_Ukrainian_bin" = "Home Language: Ukrainian",
   "HomeLanguage_Gagauz_bin" = "Home Language: Gagauz",
   "Religious_AffiliationBOC" = "Religion: Bessarabian OC",
-"Religious_AffiliationCatholic" = "Religion: Catholic",
-"Religious_AffiliationJW" = "Religion: Jehovah's Witness",
-"Religious_AffiliationBaptist" = "Religion: Baptist",
-"Religious_AffiliationOther" = "Religion: Other",
-"Church_Frequency.n " = "Church Frequency",
-"UOC_Independence " = "Independence: Ukrainian OC",
-"MOC_Independence " = "Independence: Moldovan OC",
+  "Religious_AffiliationCatholic" = "Religion: Catholic",
+  "Religious_AffiliationJW" = "Religion: Jehovah's Witness",
+  "Religious_AffiliationBaptist" = "Religion: Baptist",
+  "Religious_AffiliationOther" = "Religion: Other",
+  "Church_Frequency.n " = "Church Frequency",
+  "UOC_Independence " = "Independence: Ukrainian OC",
+  "MOC_Independence " = "Independence: Moldovan OC",
   "Macro_RegionCentre" = "Region: Centre",
   "Macro_RegionNorth" = "Region: North",
   "Macro_RegionSouth" = "Region: South",
@@ -135,7 +135,6 @@ bop_panel <- bop_panel %>%
 
 # making numeric
 bop_panel$Church_Trust <- as.numeric(bop_panel$Church_Trust)
-
 ```
 
 ```{r}
@@ -151,24 +150,24 @@ bop_panel$Romania_rels <- as.numeric(bop_panel$Romania_rels)
 bop_panel <- bop_panel %>%
   mutate(EU_rels_good = case_when(
     EU_rels < 3 ~ 1L,
-    TRUE  ~ 0L    
+    TRUE ~ 0L
   ))
 
 bop_panel <- bop_panel %>%
   mutate(Russia_rels_good = case_when(
     Russia_rels < 3 ~ 1L,
-    TRUE  ~ 0L      
+    TRUE ~ 0L
   ))
 
 bop_panel <- bop_panel %>%
   mutate(Romania_rels_good = case_when(
     Romania_rels < 3 ~ 1L,
-    TRUE  ~ 0L      
+    TRUE ~ 0L
   ))
 ```
 
 ```{r}
-table(bop_panel$Church_Trust, useNA="ifany")
+table(bop_panel$Church_Trust, useNA = "ifany")
 ```
 
 ```{r}
@@ -193,7 +192,7 @@ nrow(bop_panel.religion)
 ```
 
 ```{r}
-table(bop_panel.religion$Church_Trust, useNA="ifany")
+table(bop_panel.religion$Church_Trust, useNA = "ifany")
 ```
 
 # Church trust
@@ -297,16 +296,21 @@ Overall: low r-squared
 ## Drilling into Language
 ```{r}
 bop_panel <- bop_panel %>%
-  mutate(across(c(HomeLanguage_Moldovan, HomeLanguage_Romanian, HomeLanguage_Russian,
-                  HomeLanguage_Ukrainian, HomeLanguage_Gagauz, HomeLanguage_Other),
-                ~ as.integer(.x == "Mentioned"),
-                .names = "{.col}_bin"))
+  mutate(across(
+    c(
+      HomeLanguage_Moldovan, HomeLanguage_Romanian, HomeLanguage_Russian,
+      HomeLanguage_Ukrainian, HomeLanguage_Gagauz, HomeLanguage_Other
+    ),
+    ~ as.integer(.x == "Mentioned"),
+    .names = "{.col}_bin"
+  ))
 ```
 
 ```{r}
 vars_language <- c(
   "HomeLanguage_Moldovan_bin", "HomeLanguage_Romanian_bin", "HomeLanguage_Russian_bin",
-  "HomeLanguage_Ukrainian_bin", "HomeLanguage_Gagauz_bin")
+  "HomeLanguage_Ukrainian_bin", "HomeLanguage_Gagauz_bin"
+)
 ```
 
 ```{r}
@@ -382,7 +386,8 @@ table(bop_2021_religion$Church_Frequency)
 ```{r}
 bop_2021_religion <- bop_2021_religion %>%
   mutate(
-    Church_Frequency.n = as.numeric(fct_relevel(Church_Frequency, names(freq_scale))))
+    Church_Frequency.n = as.numeric(fct_relevel(Church_Frequency, names(freq_scale)))
+  )
 ```
 
 
@@ -446,19 +451,19 @@ bop_nov_2018$Romania_rels <- as.numeric(bop_nov_2018$Romania_rels)
 bop_nov_2018 <- bop_nov_2018 %>%
   mutate(EU_rels_good = case_when(
     EU_rels < 3 ~ 1L,
-    TRUE  ~ 0L    
+    TRUE ~ 0L
   ))
 
 bop_nov_2018 <- bop_nov_2018 %>%
   mutate(Russia_rels_good = case_when(
     Russia_rels < 3 ~ 1L,
-    TRUE  ~ 0L      
+    TRUE ~ 0L
   ))
 
 bop_nov_2018 <- bop_nov_2018 %>%
   mutate(Romania_rels_good = case_when(
     Romania_rels < 3 ~ 1L,
-    TRUE  ~ 0L      
+    TRUE ~ 0L
   ))
 ```
 

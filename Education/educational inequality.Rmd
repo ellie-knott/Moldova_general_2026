@@ -26,7 +26,7 @@ theme_set(theme_minimal() +
 ```
 
 ```{r loading-data, include = 'false'}
-# loading data 
+# loading data
 lyceums <- read.csv("Education/ranks 2016 2018 2019 2022 2024 2026.csv")
 moldova_distance <- readRDS("moldova_distance.rds")
 ```
@@ -36,29 +36,29 @@ moldova_distance <- readRDS("moldova_distance.rds")
 lyceums$Region <- str_to_sentence(lyceums$Region)
 
 lyceums$Region <- fct_collapse(lyceums$Region,
-                               "Anenii Noi" = "Anenii noi",
-                               "Ştefan Vodă" = "Ştefan vodă",
-                               "Găgăuzia" = "Uta găgăuzia")
+  "Anenii Noi" = "Anenii noi",
+  "Ştefan Vodă" = "Ştefan vodă",
+  "Găgăuzia" = "Uta găgăuzia"
+)
 ```
 
 
 ```{r, include = 'false'}
 # Making macro-regions
-lyceums$Macro.Region <- fct_collapse(lyceums$Region, 
-                               North = c("Briceni", "Edineţ", "Donduşeni", "Drochia", "Făleşti", "Floreşti", "Glodeni", "Ocniţa", "Rîşcani", "Sîngerei", "Soroca"),
-                               South = c("Cantemir", "Cimişlia", "Căuşeni", "Ştefan Vodă", "Basarabeasca", "Cahul", "Leova", "Taraclia", "Bălţi"),
-                               Centre = c("Şoldăneşti", "Străşeni", "Rezina", "Teleneşti", "Orhei", "Criuleni", "Anenii Noi", "Ialoveni", "Hînceşti", "Nisporeni", "Ungheni", "Călăraşi"),
-                               Chișinău = c("Chişinău"),
-                               Găgăuzia = c("Găgăuzia"),
-                               Transnistria = c("Dubăsari", "Tiraspol", "Bender", "Grigoriopol", "Rîbniţa")
-                               )
-
+lyceums$Macro.Region <- fct_collapse(lyceums$Region,
+  North = c("Briceni", "Edineţ", "Donduşeni", "Drochia", "Făleşti", "Floreşti", "Glodeni", "Ocniţa", "Rîşcani", "Sîngerei", "Soroca", "Bălţi"),
+  South = c("Cantemir", "Cimişlia", "Căuşeni", "Ştefan Vodă", "Basarabeasca", "Cahul", "Leova", "Taraclia"),
+  Centre = c("Şoldăneşti", "Străşeni", "Rezina", "Teleneşti", "Orhei", "Criuleni", "Anenii Noi", "Ialoveni", "Hînceşti", "Nisporeni", "Ungheni", "Călăraşi"),
+  Chișinău = c("Chişinău"),
+  Găgăuzia = c("Găgăuzia"),
+  Transnistria = c("Dubăsari", "Tiraspol", "Bender", "Grigoriopol", "Rîbniţa")
+)
 ```
 
 ```{r, include = 'false'}
 # joining distance to chisinau in kms to df
 moldova_distance2 <- moldova_distance %>% select(NAME_1, distance) # keeping only necessary columns
-names(moldova_distance2)[names(moldova_distance2) == "NAME_1"] <- "Region" #harmonising column name
+names(moldova_distance2)[names(moldova_distance2) == "NAME_1"] <- "Region" # harmonising column name
 
 lyceums <- lyceums %>% inner_join(moldova_distance2)
 ```
@@ -98,7 +98,6 @@ lyceums %>%
     total_students = sum(Total.candidates),
     .groups = "drop"
   )
-
 ```
 
 ## Regional summary
@@ -125,7 +124,7 @@ regional_dispersion <- lyceums %>%
   summarise(
     sd_mark = sd(Average.grade),
     iqr_mark = IQR(Average.grade),
-    cv = sd(Average.grade) / mean(Average.grade),   
+    cv = sd(Average.grade) / mean(Average.grade),
     .groups = "drop"
   )
 ```
@@ -160,7 +159,7 @@ macro.regional_dispersion <- lyceums %>%
   summarise(
     sd_mark = sd(Average.grade),
     iqr_mark = IQR(Average.grade),
-    cv = sd(Average.grade) / mean(Average.grade),   
+    cv = sd(Average.grade) / mean(Average.grade),
     .groups = "drop"
   )
 ```
@@ -183,27 +182,35 @@ national_mean <- lyceums %>%
 ggplot(macro.regional_full, aes(x = Year, y = weighted_mean, color = Macro.Region)) +
   geom_line(linewidth = 1) +
   geom_point(size = 2) +
-  labs(title = "Within-Region Dispersion Over Time",
-       y = "SD of School Grade", x = "Year", color = "Macro Region") 
+  labs(
+    title = "Within-Region Dispersion Over Time",
+    y = "SD of School Grade", x = "Year", color = "Macro Region"
+  )
 ```
 
 ```{r}
-ggplot(macro.regional_full, 
-       aes(y = weighted_mean, x = Year, color = Macro.Region)) +
-    geom_line(linewidth = 1) +
+ggplot(
+  macro.regional_full,
+  aes(y = weighted_mean, x = Year, color = Macro.Region)
+) +
+  geom_line(linewidth = 1) +
   geom_point(size = 2) +
-  labs(y = "Weighted Mean", x = "Year", color = "Macro Region") 
+  labs(y = "Weighted Mean", x = "Year", color = "Macro Region")
 ```
 
 ```{r}
 ggplot(lyceums, aes(x = factor(Year), y = Average.grade)) +
   geom_boxplot(outlier.alpha = 0.4) +
-  facet_wrap(~ Macro.Region) +
-  labs(title = "Distribution of School Grade by Region and Year",
-       x = "Year", y = "Average Grade") +
+  facet_wrap(~Macro.Region) +
+  labs(
+    title = "Distribution of School Grade by Region and Year",
+    x = "Year", y = "Average Grade"
+  ) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  geom_line(data = national_mean, aes(x = factor(Year), y = nat_mean, group = 1),
-            color = "red", alpha = 0.6, linewidth = 0.8, inherit.aes = FALSE) 
+  geom_line(
+    data = national_mean, aes(x = factor(Year), y = nat_mean, group = 1),
+    color = "red", alpha = 0.6, linewidth = 0.8, inherit.aes = FALSE
+  )
 ```
 
 ```{r}
@@ -218,7 +225,7 @@ lyceums %>%
 ### Deviation from National mean
 
 ```{r, include = 'false'}
-gap <-  macro.regional_full %>%
+gap <- macro.regional_full %>%
   left_join(national_mean, by = "Year") %>%
   mutate(gap = weighted_mean - nat_mean)
 ```
@@ -229,8 +236,10 @@ ggplot(gap, aes(x = Year, y = gap, color = Macro.Region)) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "grey40") +
   geom_line(linewidth = 1) +
   geom_point(size = 2) +
-  labs(title = "Regional Gap from National Average Grade",
-       y = "Deviation from National Mean", x = "Year", color = "Macro Region") 
+  labs(
+    title = "Regional Gap from National Average Grade",
+    y = "Deviation from National Mean", x = "Year", color = "Macro Region"
+  )
 ```
 
 ### Variance over Time
@@ -253,8 +262,10 @@ variance <- lyceums %>%
 ggplot(variance, aes(x = Year, y = pct_between)) +
   geom_point(alpha = 0.8) +
   geom_smooth(method = lm, color = "darkgrey") +
-  labs(title = "Share of Total Inequality: Between Region",
-       y = "% of Total Variance", x = "Year") 
+  labs(
+    title = "Share of Total Inequality: Between Region",
+    y = "% of Total Variance", x = "Year"
+  )
 ```
 
 ### Beta-convergence scatter
@@ -273,14 +284,16 @@ ggplot(convergence_data, aes(x = start_mark, y = growth, label = Macro.Region)) 
   geom_point(size = 3) +
   geom_smooth(method = "lm", se = TRUE, color = "grey40") +
   ggrepel::geom_text_repel() +
-  labs(title = "Beta-Convergence: Starting Grade vs Growth Rate",
-       x = "Starting Average Grade", y = "% Growth Over Period") 
+  labs(
+    title = "Beta-Convergence: Starting Grade vs Growth Rate",
+    x = "Starting Average Grade", y = "% Growth Over Period"
+  )
 ```
 
 ```{r}
 ggplot(lyceums, aes(x = Average.grade, y = factor(Year), fill = Macro.Region)) +
   geom_density_ridges(alpha = 0.6, scale = 1.2) +
-  facet_wrap(~ Macro.Region) +
+  facet_wrap(~Macro.Region) +
   labs(title = "Distribution of Grades Over Time, by Macro Region", x = "Average Grade", y = "Year") +
   theme(legend.position = "none")
 ```
@@ -306,7 +319,7 @@ language_dispersion <- lyceums %>%
   summarise(
     sd_mark = sd(Average.grade),
     iqr_mark = IQR(Average.grade),
-    cv = sd(Average.grade) / mean(Average.grade),   
+    cv = sd(Average.grade) / mean(Average.grade),
     .groups = "drop"
   )
 ```
@@ -319,13 +332,12 @@ language_full <- language_lyceums %>%
 ```
 
 ```{r, include = 'false'}
-language_gap <-  language_full %>%
+language_gap <- language_full %>%
   left_join(national_mean, by = "Year") %>%
   mutate(gap = weighted_mean - nat_mean)
 
-language_gap.ro.rus <- language_gap %>% 
+language_gap.ro.rus <- language_gap %>%
   filter(Language %in% c("Russian", "Romanian", "Bilingual (Romanian, Russian)"))
-         
 ```
 
 #### Plots
@@ -334,30 +346,40 @@ ggplot(language_gap.ro.rus, aes(x = Year, y = gap, color = Language)) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "grey40") +
   geom_line(linewidth = 1) +
   geom_point(size = 2) +
-  labs(title = "Language Gap from National Average Grade",
-       y = "Deviation from National Mean", x = "Year") 
+  labs(
+    title = "Language Gap from National Average Grade",
+    y = "Deviation from National Mean", x = "Year"
+  )
 ```
 
 ```{r}
 ggplot(lyceums, aes(x = factor(Year), y = Average.grade)) +
   geom_boxplot(outlier.alpha = 0.4) +
-  facet_wrap(~ Language) +
-  labs(title = "Distribution of School Grades by Language and Year",
-       x = "Year", y = "Average Grade") +
+  facet_wrap(~Language) +
+  labs(
+    title = "Distribution of School Grades by Language and Year",
+    x = "Year", y = "Average Grade"
+  ) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  geom_line(data = national_mean, aes(x = factor(Year), y = nat_mean, group = 1),
-            color = "red", alpha = 0.6, linewidth = 0.8, inherit.aes = FALSE) 
+  geom_line(
+    data = national_mean, aes(x = factor(Year), y = nat_mean, group = 1),
+    color = "red", alpha = 0.6, linewidth = 0.8, inherit.aes = FALSE
+  )
 ```
 
 ```{r}
 ggplot(lyceums, aes(x = factor(Year), y = Average.grade)) +
   geom_boxplot(outlier.alpha = 0.4) +
-  facet_wrap(~ Type) +
-  labs(title = "Distribution of School Grade by Urban/Rural and Year",
-       x = "Year", y = "Average Grade") +
+  facet_wrap(~Type) +
+  labs(
+    title = "Distribution of School Grade by Urban/Rural and Year",
+    x = "Year", y = "Average Grade"
+  ) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
-  geom_line(data = national_mean, aes(x = factor(Year), y = nat_mean, group = 1),
-            color = "red", alpha = 0.6, linewidth = 0.8, inherit.aes = FALSE) 
+  geom_line(
+    data = national_mean, aes(x = factor(Year), y = nat_mean, group = 1),
+    color = "red", alpha = 0.6, linewidth = 0.8, inherit.aes = FALSE
+  )
 ```
 
 ### Variance over Time
@@ -378,8 +400,10 @@ variance_language <- lyceums %>%
 ggplot(variance_language, aes(x = Year, y = pct_between)) +
   geom_point(alpha = 0.8) +
   geom_smooth(method = lm, color = "darkgrey") +
-  labs(title = "Share of Total Inequality: Between Language",
-       y = "% of Total Variance", x = "Year") 
+  labs(
+    title = "Share of Total Inequality: Between Language",
+    y = "% of Total Variance", x = "Year"
+  )
 ```
 
 ### Beta-convergence scatter
@@ -398,13 +422,14 @@ ggplot(convergence_language_data, aes(x = start_mark, y = growth, label = Langua
   geom_point(size = 3) +
   geom_smooth(method = "lm", se = TRUE, color = "grey40") +
   ggrepel::geom_text_repel() +
-  labs(title = "Beta-Convergence: Starting Grade vs Growth Rate",
-       x = "Starting Average Grade", y = "% Growth Over Period") 
+  labs(
+    title = "Beta-Convergence: Starting Grade vs Growth Rate",
+    x = "Starting Average Grade", y = "% Growth Over Period"
+  )
 ```
 
 ## Language and Macro Regions
 ```{r, include = 'false'}
-
 language_region_lyceums <- lyceums %>%
   group_by(Language, Macro.Region, Year) %>%
   summarise(
@@ -417,7 +442,6 @@ language_region_lyceums <- lyceums %>%
 ```
 
 ```{r, include = 'false'}
-
 language_region_decomp <- lyceums %>%
   group_by(Year) %>%
   summarise(
@@ -437,9 +461,8 @@ language_region_decomp <- lyceums %>%
 
 ### Gap
 ```{r, include = 'false'}
-
-language_region_lyceums_gap <-  language_region_lyceums %>%
-  filter(Language %in% c("Russian", "Romanian", "Bilingual (Romanian, Russian)")) %>%  
+language_region_lyceums_gap <- language_region_lyceums %>%
+  filter(Language %in% c("Russian", "Romanian", "Bilingual (Romanian, Russian)")) %>%
   left_join(national_mean, by = "Year") %>%
   mutate(gap = weighted_mean - nat_mean)
 
@@ -447,9 +470,11 @@ ggplot(language_region_lyceums_gap, aes(x = Year, y = gap, color = Language)) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "grey40") +
   geom_line(linewidth = 1) +
   geom_point(size = 2) +
-  facet_wrap(~ Macro.Region) +
-  labs(title = "Language Gap from National Average Grade, by Region",
-       y = "Deviation from National Mean", x = "Year") 
+  facet_wrap(~Macro.Region) +
+  labs(
+    title = "Language Gap from National Average Grade, by Region",
+    y = "Deviation from National Mean", x = "Year"
+  )
 ```
 
 # Graduation Rate
@@ -462,7 +487,6 @@ lyceums %>%
 
 
 ```{r, include = 'false'}
-
 language_region_lyceums.gr <- lyceums %>%
   group_by(Language, Macro.Region, Year) %>%
   summarise(
@@ -476,9 +500,11 @@ language_region_lyceums.gr <- lyceums %>%
 ggplot(language_region_lyceums.gr, aes(x = Year, y = weighted_mean, color = Language)) +
   geom_line(linewidth = 1) +
   geom_point(size = 2) +
-  facet_wrap(~ Macro.Region) +
-  labs(title = "Graduation Rate by Language of Instruction, by Region, Over Time",
-       y = "% Graduating", x = "Year")
+  facet_wrap(~Macro.Region) +
+  labs(
+    title = "Graduation Rate by Language of Instruction, by Region, Over Time",
+    y = "% Graduating", x = "Year"
+  )
 ```
 
 ## Gap
@@ -489,9 +515,8 @@ national_mean.gr <- lyceums %>%
 ```
 
 ```{r, include = 'false'}
-
-language_region_lyceums_gr.gap <-  language_region_lyceums.gr %>%
-  filter(Language %in% c("Russian", "Romanian")) %>%  
+language_region_lyceums_gr.gap <- language_region_lyceums.gr %>%
+  filter(Language %in% c("Russian", "Romanian")) %>%
   left_join(national_mean.gr, by = "Year") %>%
   mutate(gap = weighted_mean - nat_mean)
 
@@ -499,9 +524,11 @@ ggplot(language_region_lyceums_gr.gap, aes(x = Year, y = gap, color = Language))
   geom_hline(yintercept = 0, linetype = "dashed", color = "grey40") +
   geom_line(linewidth = 1) +
   geom_point(size = 2) +
-  facet_wrap(~ Macro.Region) +
-  labs(title = "Language Gap from National Graduation Rate, by Region",
-       y = "Deviation from National Mean", x = "Year") 
+  facet_wrap(~Macro.Region) +
+  labs(
+    title = "Language Gap from National Graduation Rate, by Region",
+    y = "Deviation from National Mean", x = "Year"
+  )
 ```
 
 
@@ -509,10 +536,11 @@ ggplot(language_region_lyceums_gr.gap, aes(x = Year, y = gap, color = Language))
 ggplot(language_region_lyceums, aes(x = Year, y = weighted_mean, color = Language)) +
   geom_line(linewidth = 1) +
   geom_point(size = 2) +
-  facet_wrap(~ Macro.Region) +
-  labs(title = "Average Marks by Language of Instruction, by Region, Over Time",
-       y = "Weighted Mean Mark", x = "Year") 
-
+  facet_wrap(~Macro.Region) +
+  labs(
+    title = "Average Marks by Language of Instruction, by Region, Over Time",
+    y = "Weighted Mean Mark", x = "Year"
+  )
 ```
 
 # Regression models
@@ -520,30 +548,30 @@ ggplot(language_region_lyceums, aes(x = Year, y = weighted_mean, color = Languag
 ```{r, include = 'false'}
 coef_grades <- c(
   # Macro-region
-  "Macro.RegionCentre"  = "Centre",
-  "Macro.RegionChișinău"  = "Chișinău",
-  "Macro.RegionNorth"     = "North",
-  "Macro.RegionSouth"     = "South",
-  "Macro.RegionGăgăuzia"  = "Găgăuzia",
+  "Macro.RegionCentre" = "Centre",
+  "Macro.RegionChișinău" = "Chișinău",
+  "Macro.RegionNorth" = "North",
+  "Macro.RegionSouth" = "South",
+  "Macro.RegionGăgăuzia" = "Găgăuzia",
   "distance" = "Distance (from Chișinău, kms)",
 
   # Language of instruction
-  "LanguageRussian"                       = "Russian",
+  "LanguageRussian" = "Russian",
   "LanguageBilingual (Romanian, Russian)" = "Bilingual (Romanian, Russian)",
-  "LanguageGagauz"                        = "Gagauz",
+  "LanguageGagauz" = "Gagauz",
 
   # School type
   "TypeRural" = "Rural",
 
   # Language variables
-  "Russian_language"  = "Russian (binary)",
+  "Russian_language" = "Russian (binary)",
   "Romanian_language" = "Romanian (binary)",
-  "Bilingual"         = "Bilingual (binary)",
+  "Bilingual" = "Bilingual (binary)",
 
   # Interactions
   "Macro.RegionChișinău:Russian_language" = "Chișinău × Russian",
-  "Macro.RegionNorth:Russian_language"    = "North × Russian",
-  "Macro.RegionSouth:Russian_language"    = "South × Russian",
+  "Macro.RegionNorth:Russian_language" = "North × Russian",
+  "Macro.RegionSouth:Russian_language" = "South × Russian",
   "Macro.RegionGăgăuzia:Russian_language" = "Găgăuzia × Russian",
 
   # Controls
@@ -554,37 +582,37 @@ coef_grades <- c(
 
 coef_grades.r <- c(
   # North
-  "RegionBălţi"    = "Bălţi (North)",
-  "RegionBriceni"  = "Briceni (North)",
-  "RegionDrochia"  = "Drochia (North)",
-  "RegionEdineţ"   = "Edineţ (North)",
-  "RegionFăleşti"  = "Făleşti (North)",
+  "RegionBălţi" = "Bălţi (North)",
+  "RegionBriceni" = "Briceni (North)",
+  "RegionDrochia" = "Drochia (North)",
+  "RegionEdineţ" = "Edineţ (North)",
+  "RegionFăleşti" = "Făleşti (North)",
   "RegionFloreşti" = "Floreşti (North)",
-  "RegionGlodeni"  = "Glodeni (North)",
-  "RegionOcniţa"   = "Ocniţa (North)",
-  "RegionRîşcani"  = "Rîşcani (North)",
+  "RegionGlodeni" = "Glodeni (North)",
+  "RegionOcniţa" = "Ocniţa (North)",
+  "RegionRîşcani" = "Rîşcani (North)",
   "RegionSîngerei" = "Sîngerei (North)",
-  "RegionSoroca"   = "Soroca (North)",
+  "RegionSoroca" = "Soroca (North)",
 
   # South
   "RegionBasarabeasca" = "Basarabeasca (South)",
-  "RegionCahul"        = "Cahul (South)",
-  "RegionCantemir"     = "Cantemir (South)",
-  "RegionCimişlia"     = "Cimişlia (South)",
-  "RegionLeova"        = "Leova (South)",
-  "RegionTaraclia"     = "Taraclia (South)",
+  "RegionCahul" = "Cahul (South)",
+  "RegionCantemir" = "Cantemir (South)",
+  "RegionCimişlia" = "Cimişlia (South)",
+  "RegionLeova" = "Leova (South)",
+  "RegionTaraclia" = "Taraclia (South)",
 
   # Centre
-  "RegionAnenii Noi"  = "Anenii Noi (Centre)",
-  "RegionCriuleni"    = "Criuleni (Centre)",
-  "RegionIaloveni"    = "Ialoveni (Centre)",
-  "RegionNisporeni"   = "Nisporeni (Centre)",
-  "RegionOrhei"       = "Orhei (Centre)",
-  "RegionRezina"      = "Rezina (Centre)",
-  "RegionŞoldăneşti"  = "Şoldăneşti (Centre)",
-  "RegionStrăşeni"    = "Străşeni (Centre)",
-  "RegionTeleneşti"   = "Teleneşti (Centre)",
-  "RegionUngheni"     = "Ungheni (Centre)",
+  "RegionAnenii Noi" = "Anenii Noi (Centre)",
+  "RegionCriuleni" = "Criuleni (Centre)",
+  "RegionIaloveni" = "Ialoveni (Centre)",
+  "RegionNisporeni" = "Nisporeni (Centre)",
+  "RegionOrhei" = "Orhei (Centre)",
+  "RegionRezina" = "Rezina (Centre)",
+  "RegionŞoldăneşti" = "Şoldăneşti (Centre)",
+  "RegionStrăşeni" = "Străşeni (Centre)",
+  "RegionTeleneşti" = "Teleneşti (Centre)",
+  "RegionUngheni" = "Ungheni (Centre)",
 
   # Găgăuzia
   "RegionGăgăuzia" = "Găgăuzia"
@@ -593,7 +621,7 @@ coef_grades.r <- c(
 
 ```{r, include = 'false'}
 # removing Transnistria as incomplete
-lyceums_no_TN <- lyceums %>% 
+lyceums_no_TN <- lyceums %>%
   filter(Macro.Region != "Transnistria")
 ```
 
@@ -635,8 +663,9 @@ grade_models <- list(
   "Demographics + Controls (2)" = lm(Average.grade ~ Macro.Region + distance + Language + Type + Total.candidates + Graduation.rate + factor(Year), data = lyceums_no_NA)
 )
 
-modelsummary(grade_models, coef_map = coef_grades,
-             stars = c("*" = 0.05, "**" = 0.01, "***" = 0.001)
+modelsummary(grade_models,
+  coef_map = coef_grades,
+  stars = c("*" = 0.05, "**" = 0.01, "***" = 0.001)
 )
 ```
 
@@ -644,8 +673,9 @@ modelsummary(grade_models, coef_map = coef_grades,
 grades_r.model <- lm(Average.grade ~ Region + Language + Type + Total.candidates + Graduation.rate + factor(Year), data = lyceums_no_NA)
 
 
-modelsummary(grades_r.model, coef_map = coef_grades.r,
-             stars = c("*" = 0.05, "**" = 0.01, "***" = 0.001)
+modelsummary(grades_r.model,
+  coef_map = coef_grades.r,
+  stars = c("*" = 0.05, "**" = 0.01, "***" = 0.001)
 )
 ```
 
@@ -657,10 +687,11 @@ graduation_models <- list(
   "Demographics" = lm(Graduation.rate ~ Macro.Region + Language + Type + factor(Year), data = lyceums_no_NA),
   "Demographics + Controls (1)" = lm(Graduation.rate ~ Macro.Region + Language + Type + Total.candidates + factor(Year), data = lyceums_no_NA),
   "Demographics + Controls (2)" = lm(Graduation.rate ~ Macro.Region + distance + Language + Type + Total.candidates + factor(Year), data = lyceums_no_NA)
-  )
+)
 
-modelsummary(graduation_models, coef_map = coef_grades,
-             stars = c("*" = 0.05, "**" = 0.01, "***" = 0.001)
+modelsummary(graduation_models,
+  coef_map = coef_grades,
+  stars = c("*" = 0.05, "**" = 0.01, "***" = 0.001)
 )
 ```
 
@@ -668,10 +699,10 @@ modelsummary(graduation_models, coef_map = coef_grades,
 graduation_r.model <- lm(Graduation.rate ~ Region + Language + Type + Total.candidates + factor(Year), data = lyceums_no_NA)
 
 
-modelsummary(graduation_r.model, coef_map = coef_grades.r,
-             stars = c("*" = 0.05, "**" = 0.01, "***" = 0.001)
+modelsummary(graduation_r.model,
+  coef_map = coef_grades.r,
+  stars = c("*" = 0.05, "**" = 0.01, "***" = 0.001)
 )
-
 ```
 
 ## Plots
@@ -680,12 +711,12 @@ av_grade_plot <- lm(Average.grade ~ Macro.Region + distance + Language + Type + 
 
 
 modelplot(av_grade_plot, coef_map = coef_grades, facet = TRUE) +
-    geom_vline(xintercept = 0, color = 'black', alpha = 0.4, linetype = "dashed") 
+  geom_vline(xintercept = 0, color = "black", alpha = 0.4, linetype = "dashed")
 ```
 
 ```{r}
 grad_rate_plot <- lm(Graduation.rate ~ Macro.Region + distance + Language + Type + Total.candidates + factor(Year), data = lyceums_no_NA)
 
 modelplot(grad_rate_plot, coef_map = coef_grades, facet = TRUE) +
-    geom_vline(xintercept = 0, color = 'black', alpha = 0.4, linetype = "dashed") 
+  geom_vline(xintercept = 0, color = "black", alpha = 0.4, linetype = "dashed")
 ```

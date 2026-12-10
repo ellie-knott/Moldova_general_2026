@@ -11,6 +11,7 @@ require(ggplot2)
 require(forcats)
 require(tidyr)
 require(ggridges)
+require(stringr)
 ```
 
 ```{r, include = 'false'}
@@ -19,59 +20,186 @@ theme_set(theme_minimal() +
     axis.text = element_text(size = 12),
     axis.title = element_text(size = 12, face = "bold"),
     legend.title = element_text(size = 12),
-    legend.text = element_text(size = 12)
-  ))
+    legend.text = element_text(size = 12),
+    axis.text.x = element_text(angle = 45, size = 10, hjust = 1))
+  )
 ```
 
-```{r, include = 'false'}
+Prep
+```{r loading-data, include = 'false'}
+#loading data 
 language_2025 <- read.csv("Education/Raw data/institutii_2025_fixed.csv")
 language_2020 <- read.csv("Education/Raw data/institutii_2020_fixed.csv")
 ```
 
 ```{r, include = 'false'}
+# adding years to data
 language_2025$year <- "2025"
 language_2020$year <- "2020"
 ```
 
 ```{r, include = 'false'}
+#joining data
+
 language <- language_2020
 
-language <- language %>% 
+language <- language %>%
   rbind(language_2025)
 ```
 
 ```{r, include = 'false'}
-language$Language <- fct_collapse(language$Limba, 
-                                  "Romanian" = c("Română"),
-                                  "Russian" = c("Rusă"),
-                                  "Bilingual (Romanian & Russian)" = c("Română, Rusă"),
-                                  "Bilingual (Other languages)" = c("Bulgara, Rusă","Alta, Română", "Alta, Română, Rusă", "Alta, Rusă", "Bulgara, Rusă", "Engleză, Română, Rusă", "Franceză, Română", "Rusă, Ucraineana"))
+# making language variables
+
+language$Language <- fct_collapse(language$Limba,
+  "Romanian" = c("Română"),
+  "Russian" = c("Rusă"),
+  "Bilingual (Romanian & Russian)" = c("Română, Rusă"),
+  "Bilingual (Romanian & Russian & Other)" = c("Alta, Română, Rusă",  "Engleză, Română, Rusă"),
+  "Bilingual (Russian & Other)" = c("Bulgara, Rusă", "Bulgara, Rusă", "Alta, Rusă", "Rusă, Ucraineana"),
+  "Bilingual (Romanian & Other)" = c("Alta, Română", "Franceză, Română")
+)
+
+language_2025$Language <- fct_collapse(language_2025$Limba,
+  "Romanian" = c("Română"),
+  "Russian" = c("Rusă"),
+  "Bilingual (Romanian & Russian)" = c("Română, Rusă"),
+  "Bilingual (Romanian & Russian & Other)" = c("Alta, Română, Rusă",  "Engleză, Română, Rusă"),
+  "Bilingual (Russian & Other)" = c("Bulgara, Rusă", "Bulgara, Rusă", "Alta, Rusă", "Rusă, Ucraineana"),
+  "Bilingual (Romanian & Other)" = c("Alta, Română", "Franceză, Română")
+)
+
+language_2020$Language <- fct_collapse(language_2020$Limba,
+  "Romanian" = c("Română"),
+  "Russian" = c("Rusă"),
+  "Bilingual (Romanian & Russian)" = c("Română, Rusă"),
+  "Bilingual (Romanian & Russian & Other)" = c("Alta, Română, Rusă",  "Engleză, Română, Rusă"),
+  "Bilingual (Russian & Other)" = c("Bulgara, Rusă", "Bulgara, Rusă", "Alta, Rusă", "Rusă, Ucraineana"),
+  "Bilingual (Romanian & Other)" = c("Alta, Română", "Franceză, Română")
+)
 ```
 
-```{r}
+```{r, include = 'false'}
+# making school type variables
+
 language$Type <- fct_collapse(language$Tip,
   "Middle School" = c("Gimnaziu"),
   "High School" = c("Liceu"),
   "Primary School" = c("Şcoală primară", "Școală primară-grădiniță"),
   "Combined" = c("Gimnaziu-grădiniță", "Liceu – grădiniță"),
-  "Special Ed" = c("Auxiliară", 
-                         "Pentru copii cu afecţiuni neuromotorii",
-                         "Pentru copii orbi şi slab văzători",
-                         "Pentru copii surzi şi hipoacuzici"))
-```
-
-```{r}
-language$Region <- str_to_sentence(language$Raion)
-
-language$Region <- fct_collapse(language$Region,
-                               "Anenii Noi" = "Anenii noi",
-                               "Ştefan Vodă" = "Ştefan vodă",
-                               "Găgăuzia" = "Uta gagauzia")
+  "Special Ed" = c(
+    "Auxiliară",
+    "Pentru copii cu afecţiuni neuromotorii",
+    "Pentru copii orbi şi slab văzători",
+    "Pentru copii surzi şi hipoacuzici"
+  )
+)
 ```
 
 ```{r, include = 'false'}
-language_counts <- language %>% 
-  count(year, Language, Type) %>%
+# making region variable lower case
+
+language$Region <- str_to_sentence(language$Raion)
+```
+
+```{r, include = 'false'}
+# harmonising region variable
+
+language$Region <- fct_collapse(language$Region,
+  "Anenii Noi" = "Anenii noi",
+  "Ştefan Vodă" = "Ştefan vodă",
+  "Găgăuzia" = "Uta gagauzia",
+  "Donduşeni" = "Dondușeni",
+  "Floreşti" = "Florești",
+  "Ocniţa" = "Ocnița",
+  "Rîşcani" = "Rîșcani",
+  "Cimişlia" = "Cimișlia",
+  "Căuşeni" = "Căușeni",
+  "Bălţi" = "Bălți",
+  "Străşeni" = "Strășeni",
+  "Teleneşti" = "Telenești",
+  "Hînceşti" = "Hîncești",
+  "Călăraşi" = "Călărași",
+  "Chişinău" = "Chișinău"
+)
+```
+
+```{r, include = 'false'}
+# making macro-regions
+
+language$Macro.Region <- fct_collapse(language$Region,
+  North = c("Briceni", "Edineţ", "Donduşeni", "Drochia", "Făleşti", "Floreşti", "Glodeni", "Ocniţa", "Rîşcani", "Sîngerei", "Soroca", "Bălţi"),
+  South = c("Cantemir", "Cimişlia", "Căuşeni", "Ştefan Vodă", "Basarabeasca", "Cahul", "Leova", "Taraclia"),
+  Centre = c("Şoldăneşti", "Străşeni", "Rezina", "Teleneşti", "Orhei", "Criuleni", "Anenii Noi", "Ialoveni", "Hînceşti", "Nisporeni", "Ungheni", "Călăraşi"),
+  Chișinău = c("Chişinău"),
+  Găgăuzia = c("Găgăuzia"),
+  Transnistria = c("Dubăsari", "Tiraspol", "Bender")
+)
+```
+
+```{r, include = 'false'}
+# making language binary variables
+
+language$Russian_language <- ifelse(language$Language == "Russian" | language$Language == "Bilingual (Romanian & Russian)" | language$Language == "Bilingual (Romanian & Russian & Other)" | language$Language == "Bilingual (Russian & Other)", 1, 0)
+language$Romanian_language <- ifelse(language$Language == "Romanian" | language$Language == "Bilingual (Romanian & Russian)" | language$Language == "Bilingual (Romanian & Other)" | language$Language == "Bilingual (Romanian & Russian & Other)" , 1, 0)
+language$Bilingual <- ifelse(language$Language == "Bilingual (Russian & Other)" | language$Language == "Bilingual (Romanian & Russian)" | language$Language == "Bilingual (Romanian & Other)" | language$Language == "Bilingual (Romanian & Russian & Other)" , 1, 0)
+
+language$Language_simple <- case_when(
+  language$Language == "Romanian" ~ "Romanian",
+  language$Language == "Russian" ~ "Russian",
+  startsWith(as.character(language$Language), "Bilingual") ~ "Bilingual",
+  TRUE ~ NA_character_
+) |> factor(levels = c("Romanian", "Russian", "Bilingual"))
+
+language_2025$Russian_language <- ifelse(language_2025$Language == "Russian" | language_2025$Language == "Bilingual (Romanian & Russian)" | language_2025$Language == "Bilingual (Romanian & Russian & Other)" | language_2025$Language == "Bilingual (Russian & Other)", 1, 0)
+language_2025$Romanian_language <- ifelse(language_2025$Language == "Romanian" | language_2025$Language == "Bilingual (Romanian & Russian)" | language_2025$Language == "Bilingual (Romanian & Other)" | language_2025$Language == "Bilingual (Romanian & Russian & Other)" , 1, 0)
+language_2025$Bilingual <- ifelse(language_2025$Language == "Bilingual (Russian & Other)" | language_2025$Language == "Bilingual (Romanian & Russian)" | language_2025$Language == "Bilingual (Romanian & Other)" | language_2025$Language == "Bilingual (Romanian & Russian & Other)" , 1, 0)
+
+language_2025$Language_simple <- case_when(
+  language_2025$Language == "Romanian" ~ "Romanian",
+  language_2025$Language == "Russian" ~ "Russian",
+  startsWith(as.character(language_2025$Language), "Bilingual") ~ "Bilingual",
+  TRUE ~ NA_character_
+) |> factor(levels = c("Romanian", "Russian", "Bilingual"))
+
+language_2020$Russian_language <- ifelse(language_2020$Language == "Russian" | language_2020$Language == "Bilingual (Romanian & Russian)" | language_2020$Language == "Bilingual (Romanian & Russian & Other)" | language_2020$Language == "Bilingual (Russian & Other)", 1, 0)
+language_2020$Romanian_language <- ifelse(language_2020$Language == "Romanian" | language_2020$Language == "Bilingual (Romanian & Russian)" | language_2020$Language == "Bilingual (Romanian & Other)" | language_2020$Language == "Bilingual (Romanian & Russian & Other)" , 1, 0)
+language_2020$Bilingual <- ifelse(language_2020$Language == "Bilingual (Russian & Other)" | language_2020$Language == "Bilingual (Romanian & Russian)" | language_2020$Language == "Bilingual (Romanian & Other)" | language_2020$Language == "Bilingual (Romanian & Russian & Other)" , 1, 0)
+
+language_2020$Language_simple <- case_when(
+  language_2020$Language == "Romanian" ~ "Romanian",
+  language_2020$Language == "Russian" ~ "Russian",
+  startsWith(as.character(language_2020$Language), "Bilingual") ~ "Bilingual",
+  TRUE ~ NA_character_
+) |> factor(levels = c("Romanian", "Russian", "Bilingual"))
+```
+
+```{r descriptives-2025, include='FALSE'}
+n_total_25 <- nrow(language_2025)
+n_rom_25   <- sum(language_2025$Romanian_language == 1, na.rm = TRUE)
+n_rus_25   <- sum(language_2025$Russian_language == 1, na.rm = TRUE)
+n_bil_25   <- sum(language_2025$Bilingual == 1, na.rm = TRUE)
+pct_25     <- function(x) paste0(round(100 * x / n_total_25, 1), "%")
+grp     <- table(language_2025$Language_simple)
+```
+
+In 2025, of the `r n_total_25` schools, `r n_rom_25` (`r pct_25(n_rom_25)`) were Romanian-speaking, while `r n_rus_25` (`r pct_25(n_rus_25)`) were Russian-speaking. Of these, `r n_bil_25` (`r pct_25(n_bil_25)`) were bilingual. 
+
+```{r descriptives-2020, include='FALSE'}
+n_total_20 <- nrow(language_2020)
+n_rom_20   <- sum(language_2020$Romanian_language == 1, na.rm = TRUE)
+n_rus_20   <- sum(language_2020$Russian_language == 1, na.rm = TRUE)
+n_bil_20   <- sum(language_2020$Bilingual == 1, na.rm = TRUE)
+pct_20     <- function(x) paste0(round(100 * x / n_total_20, 1), "%")
+grp     <- table(language_2020$Language_simple)
+```
+
+In 2020, of the `r n_total_20` schools, `r n_rom_20` (`r pct_20(n_rom_20)`) were Romanian-speaking, while `r n_rus_20` (`r pct_20(n_rus_20)`) were Russian-speaking. Of these, `r n_bil_20` (`r pct_20(n_bil_20)`) were bilingual. 
+
+# Language Counts by Language and School
+
+```{r, include = 'false'}
+language_counts <- language %>%
+  count(year, Language, Bilingual, Type) %>%
   group_by(year, Type) %>%
   mutate(pct = n / sum(n) * 100) %>%
   ungroup()
@@ -82,64 +210,272 @@ language_counts %>%
   filter(Language == "Romanian") %>%
   ggplot(aes(x = year, y = pct, fill = year, group = year)) +
   geom_col(position = "dodge") +
-  facet_wrap(~Type) +
-  labs(y = "Percent", x = "Year", color = "Language", title = "Romanian Language Schools")
+    facet_wrap(~Type, nrow = 1) +
+  labs(y = "Percent", x = "Year", fill = "Language", title = "Romanian Language Schools") +
+  theme(legend.position = "none")
 ```
+
+- Romanian speaking special education schools have decreased between 2020 and 2025, from 60 to 50%
+- All others stay fairly similar
+  - Primary schools are >87%  Romanian speaking
+  - Middle schools are >80%  Romanian speaking
+  - High schools are ~68% Romanian speaking
+  - Combined schools are ~67%  Romanian speaking
 
 ```{r}
 language_counts %>%
   filter(Language == "Russian") %>%
   ggplot(aes(x = year, y = pct, fill = year, group = year)) +
   geom_col(position = "dodge") +
-  facet_wrap(~Type) +
-  labs(y = "Percent", color = "Language", x = "Year", title = "Russian Language Schools")
+    facet_wrap(~Type, nrow = 1) +
+  labs(y = "Percent", fill = "Language", x = "Year", title = "Russian Language Schools") +
+  theme(legend.position = "none")
 ```
 
+- Russian speaking special education schools have increased between 2020 and 2025, from 10 to 17%
+- Russian speaking middle school have decreased between 2020 and 2025, from 14 to 12%
+- All others stay fairly similar
+  - Primary schools are <10%  Russian speaking
+  - High schools are ~24% Russian speaking
+  - Combined schools are ~28%  Russian speaking
+  
 ```{r}
 language_counts %>%
-  filter(Language == "Bilingual (Romanian & Russian)") %>%
+  filter(Bilingual == 1) %>%
   ggplot(aes(x = year, y = pct, fill = year, group = year)) +
   geom_col(position = "dodge") +
-  facet_wrap(~Type) +
-  labs(y = "Percent of Schools", color = "Language", x = "Year", title = "Bilingual Schools (Romanian & Russian)") 
+  facet_wrap(~Type, nrow = 1) +
+  labs(y = "Percent of Schools", fill = "Language", x = "Year", title = "Bilingual Schools") +
+  theme(legend.position = "none")
 ```
 
-```{r}
-language_counts_region <- language %>% 
-  count(year, Language, Raion, Type) %>%
-  group_by(year, Raion, Type) %>%
+- Bilingual special education schools have increased between 2020 and 2025
+- Bilingual combined school have decreased between 2020 and 2025
+- Bilingual primary high schools and middle schools have all increased between 2020 and 2025
+  
+# Binary Language
+
+## Romanian
+```{r, include = 'false'}
+Romanian_counts <- language %>%
+  count(year, Romanian_language, Type) %>%
+  group_by(year, Type) %>%
   mutate(pct = n / sum(n) * 100) %>%
   ungroup()
 ```
 
 ```{r}
-language_counts_region %>%
-  filter(Language == "Russian") %>%
-  ggplot(aes(x = year, y = pct, fill = Type, group = Type)) +
+Romanian_counts %>% 
+  filter(Romanian_language == 1) %>%
+  ggplot(aes(x = year, y = pct, fill = year, group = year)) +
   geom_col(position = "dodge") +
-  facet_wrap(~Raion) +
-  labs(y = "Percent", color = "Language", x = "Year", 
-       title = "Romanian Language Schools by Region")
+  facet_wrap(~Type, nrow = 1) +
+  labs(y = "Percent", x = "Year", fill = "Language", title = "Romanian Language Schools") + 
+  theme(legend.position = "none")
+```
+
+- Special education schools where Romanian is a language of instruction have decreased since 2020: from 90 to 83%
+- Middle schools have increased by 2%, from 86 to 88%
+- All others have remained relatively stable 
+  - Primary schools are overwhelming places of Romanian language instruction (>90%)
+  - High schools are >76%
+
+## Russian
+```{r, include = 'false'}
+Russian_counts <- language %>%
+  count(year, Russian_language, Type) %>%
+  group_by(year, Type) %>%
+  mutate(pct = n / sum(n) * 100) %>%
+  ungroup()
 ```
 
 ```{r}
-language_counts_region %>%
-  filter(Language == "Russian") %>%
-  ggplot(aes(x = year, y = pct, fill = Type, group = Type)) +
+Russian_counts %>%
+  filter(Russian_language == 1) %>%
+  ggplot(aes(x = year, y = pct, fill = year, group = year)) +
   geom_col(position = "dodge") +
-  facet_wrap(~Raion) +
-  labs(y = "Percent", color = "Language", x = "Year", 
-       title = "Russian Language Schools by Region")
+    facet_wrap(~Type, nrow = 1) +
+  labs(y = "Percent", x = "Year", fill = "", title = "Russian Language Schools") +
+  theme(legend.position = "none")
+```
 
+- Special education schools where Russian is a language of instruction have decreased since 2020: from 40 to 50%
+- All others have remained relatively stable 
+  - Very few primary schools teach in Russian ~12% (though this increased 1% from 2020 to 2025)
+  - 32% of high schools teach in Russian
+
+
+# By Macro Region
+
+## Russian
+```{r, include = 'false'}
+Russian_counts_macro.region <- language %>%
+  count(year, Russian_language, Macro.Region, Type) %>%
+  group_by(year, Macro.Region, Type) %>%
+  mutate(pct = n / sum(n) * 100) %>%
+  ungroup() %>%
+  filter(Russian_language == 1) 
 ```
 
 ```{r}
-language_counts_region %>%
-  filter(Language == "Bilingual (Romanian & Russian)") %>%
-  ggplot(aes(x = year, y = pct, fill = Type, group = Type)) +
+Russian_counts_macro.region %>%
+  ggplot(aes(x = reorder(Macro.Region, pct), y = pct, fill = year, group = year)) +
   geom_col(position = "dodge") +
-  facet_wrap(~Raion) +
-  labs(y = "Percent", color = "Language", x = "Year", 
-       title = "Bilingual Schools by Region (Romanian & Russian)")
+  facet_wrap(~Type, scales = "free_x", nrow = 1) +
+  labs(
+    y = "Percent", fill = "Year", x = "Year",
+    title = "Russian Language Schools by Macro Regions"
+  ) +
+    theme(legend.position = "bottom")
 ```
+
+- Schools in Gagauzia are overwhelmingly Russian-speaking
+- There are no Russian-speaking primary schools in the centre and Russian-speaking high schools are very few
+- The proportion of Russian-speaking schools is in the north, where the number of high schools and primary schools has slightly increased (31 to 35% and 18 to 23%, respectively)
+- In Chisinau, the proportion of high schools that are Russian speaking is less than 33%, and primary schools is 18%
+
+## Romanian
+```{r, include = 'false'}
+Romanian_counts_macro.region <- language %>%
+  count(year, Romanian_language, Macro.Region, Type) %>%
+  group_by(year, Macro.Region, Type) %>%
+  mutate(pct = n / sum(n) * 100) %>%
+  ungroup() %>%
+  filter(Romanian_language == 1) 
 ```
+
+```{r}
+Romanian_counts_macro.region %>%
+  ggplot(aes(x = reorder(Macro.Region, pct), y = pct, fill = year, group = year)) +
+  geom_col(position = "dodge") +
+    facet_wrap(~Type, scales = "free_x", nrow = 1) +
+  labs(
+    y = "Percent", fill = "Year", x = "Year",
+    title = "Romanian Language Schools by Macro Regions"
+  ) +
+  theme(legend.position = "bottom")
+
+```
+
+- All special education schools in the north, south, and centre are Romanian speaking. 
+- Most high schools are Romanian-speaking. The lowest proportion is 69% in the north; the highest proportion is 96% in the centre (excluding Transnsistria due to incomplete data).
+- Most primary schools are Romanian-speaking. The highest proportion is the centre (80%), the lowest proportion is also in the north (100%). 94% of primary schools in Chisinau were Romanian-speaking.
+  - The number of Romanian-speaking primary schools seems to have decreased in the south from 100% to 89%. 
+
+# By Region
+
+## Russian
+```{r, include = 'false'}
+Russian_counts_region <- language %>%
+  count(year, Russian_language, Region, Macro.Region, Type) %>%
+  group_by(year, Region, Type) %>%
+  mutate(pct = n / sum(n) * 100) %>%
+  ungroup() %>% 
+  filter(Russian_language == 1)
+```
+
+### Centre
+```{r}
+Russian_counts_region %>%
+  filter(Macro.Region == "Centre") %>%
+  ggplot(aes(x = reorder(Region, pct), y = pct, fill = year, group = year)) +
+  geom_col(position = "dodge") +
+    facet_wrap(~Type, scales = "free_x", nrow = 1) +
+  labs(
+    y = "Percent", fill = "Year", x = "Year",
+    title = "Russian Language Schools by Region"
+  ) +
+  theme(legend.position = "bottom")
+```
+- There are no Russian-speaking primary schools any regions of the centre.
+- Less than a third of high schools are Russian-speaking in central regions. 
+
+### North 
+```{r}
+Russian_counts_region %>%
+  filter(Macro.Region == "North") %>%
+  ggplot(aes(x = reorder(Region, pct), y = pct, fill = year, group = year)) +
+  geom_col(position = "dodge") +
+    facet_wrap(~Type, scales = "free_x", nrow = 1) +
+  labs(
+    y = "Percent", fill = "Year", x = "Year",
+    title = "Russian Language Schools by Region"
+  ) +
+  theme(legend.position = "bottom")
+```
+- In Ocnița and Rîşcani, all primary schools are Russian-speaking. 
+- In Ocnița and Bălți, 50% of high schools are Russian-speaking. Elsewhere they are <50%. 
+
+### South
+```{r}
+Russian_counts_region %>%
+  filter(Macro.Region == "South") %>%
+  ggplot(aes(x = reorder(Region, pct), y = pct, fill = year, group = year)) +
+  geom_col(position = "dodge") +
+    facet_wrap(~Type, scales = "free_x", nrow = 1) +
+  labs(
+    y = "Percent", fill = "Year", x = "Year",
+    title = "Russian Language Schools by Region"
+  ) +
+  theme(legend.position = "bottom")
+```
+- In the south, the only Russian-speaking primary schools are in Cahul.
+- In Taraclia, most high schools are Russian-speaking. In Cantemir, 50% of high schools are Russian-speaking. Everywhere else they are under 50%. 
+
+## Romanian
+
+```{r, include = 'false'}
+Romanian_counts_region <- language %>%
+  count(year, Romanian_language, Region, Macro.Region, Type) %>%
+  group_by(year, Region, Type) %>%
+  mutate(pct = n / sum(n) * 100) %>%
+  ungroup() %>%
+  filter(Romanian_language == 1)
+```
+
+### Centre
+```{r}
+Romanian_counts_region %>%
+  filter(Macro.Region == "Centre") %>%
+  ggplot(aes(x = reorder(Region, pct), y = pct, fill = year, group = year)) +
+  geom_col(position = "dodge") +
+    facet_wrap(~Type, scales = "free_x", nrow = 1) +
+  labs(
+    y = "Percent", fill = "Year", x = "Year",
+    title = "Romanian Language Schools by Region"
+  ) +
+  theme(legend.position = "bottom")
+```
+- All schools are Romanian-speaking in regions of the centre.
+- In most cases, >75% of high schools are Romanian speaking. 
+
+### North
+```{r}
+Romanian_counts_region %>%
+  filter(Macro.Region == "North") %>%
+  ggplot(aes(x = reorder(Region, pct), y = pct, fill = year, group = year)) +
+  geom_col(position = "dodge") +
+    facet_wrap(~Type, scales = "free_x", nrow = 1) +
+  labs(
+    y = "Percent", fill = "Year", x = "Year",
+    title = "Romanian Language Schools by Region"
+  ) +
+  theme(legend.position = "bottom")
+```
+- In Glodeni, Bălți, and Rîşcani, 50% of primary schools are Russian-speaking. Elsewhere, they are 100% Romanian-speaking.
+- In Ocnița and Bălți, 50% of high schools are Romanian-speaking. Elsewhere they are <50%. 
+
+### South
+```{r}
+Romanian_counts_region %>%
+  filter(Macro.Region == "South") %>%
+  ggplot(aes(x = reorder(Region, pct), y = pct, fill = year, group = year)) +
+  geom_col(position = "dodge") +
+    facet_wrap(~Type, scales = "free_x", nrow = 1) +
+  labs(
+    y = "Percent", fill = "Year", x = "Year",
+    title = "Romanian Language Schools by Region"
+  ) +
+  theme(legend.position = "bottom")
+```
+- Primary and high school education are overwhelmingly in Romanian. Only in Taraclia are a minority of schools Romanian-speaking. And in Basarabeacscă it is around 70%. 

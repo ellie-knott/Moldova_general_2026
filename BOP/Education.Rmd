@@ -40,7 +40,7 @@ coef_model <- c(
   "EthnicityRussian:Language_QuestionnaireRussian" = "Russian Ethnicity x Russian Language",
   "EthnicityUkrainian:Language_QuestionnaireRussian" = "Ukrainian Ethnicity x Russian Language",
   "HomeLanguage_Romanian_bin" = "Home Language: Romanian",
-    "HomeLanguage_Russian_bin" = "Home Language: Russian",
+  "HomeLanguage_Russian_bin" = "Home Language: Russian",
   "HomeLanguage_Ukrainian_bin" = "Home Language: Ukrainian",
   "HomeLanguage_Gagauz_bin" = "Home Language: Gagauz",
   "Macro_RegionCentre" = "Region: Centre",
@@ -79,7 +79,7 @@ bop_panel$Education_Satisfaction <- as.numeric(bop_panel$Education_Satisfaction)
 ```
 
 ```{r}
-table(bop_panel$Education_Satisfaction, useNA="ifany")
+table(bop_panel$Education_Satisfaction, useNA = "ifany")
 ```
 
 ```{r}
@@ -98,7 +98,7 @@ bop_panel.edu <- bop_panel %>%
 ```
 
 ```{r}
-table(bop_panel.edu$Education_Satisfaction, useNA="ifany")
+table(bop_panel.edu$Education_Satisfaction, useNA = "ifany")
 ```
 
 ## Longitudinal
@@ -177,16 +177,21 @@ modelsummary(edu_models, stars = TRUE, coef_map = coef_model)
 
 ```{r}
 bop_panel <- bop_panel %>%
-  mutate(across(c(HomeLanguage_Moldovan, HomeLanguage_Romanian, HomeLanguage_Russian,
-                  HomeLanguage_Ukrainian, HomeLanguage_Gagauz, HomeLanguage_Other),
-                ~ as.integer(.x == "Mentioned"),
-                .names = "{.col}_bin"))
+  mutate(across(
+    c(
+      HomeLanguage_Moldovan, HomeLanguage_Romanian, HomeLanguage_Russian,
+      HomeLanguage_Ukrainian, HomeLanguage_Gagauz, HomeLanguage_Other
+    ),
+    ~ as.integer(.x == "Mentioned"),
+    .names = "{.col}_bin"
+  ))
 ```
 
 ```{r}
 vars_language <- c(
   "HomeLanguage_Moldovan_bin", "HomeLanguage_Romanian_bin", "HomeLanguage_Russian_bin",
-  "HomeLanguage_Ukrainian_bin", "HomeLanguage_Gagauz_bin")
+  "HomeLanguage_Ukrainian_bin", "HomeLanguage_Gagauz_bin"
+)
 ```
 
 ```{r}

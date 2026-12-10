@@ -25,7 +25,8 @@ bop_panel <- readRDS("~/R Projects/MD General/BOP/bop_panel.rds")
 vars_demographics <- c(
   "id", "wave", "date", "Age", "Age.f", "Gender", "Ethnicity",
   "Language_Questionnaire", "Ecology", "Education", "Socioeconomic",
-  "Macro_Region", "Weights")
+  "Macro_Region", "Weights"
+)
 
 bop_panel$year <- year(bop_panel$date)
 ```
@@ -78,7 +79,7 @@ prop.table(table(bop_panel.me$Gender))
 bop_panel.me %>%
   count(year, Gender) %>%
   group_by(year) %>%
-  mutate(percent = n / sum(n)*100) %>%
+  mutate(percent = n / sum(n) * 100) %>%
   filter(Gender == "Woman")
 ```
 
@@ -93,7 +94,7 @@ prop.table(table(bop_panel.me$Language_Questionnaire))
 bop_panel.me %>%
   count(year, Language_Questionnaire) %>%
   group_by(year) %>%
-  mutate(percent = n / sum(n)*100) %>%
+  mutate(percent = n / sum(n) * 100) %>%
   filter(Language_Questionnaire == "Romanian")
 ```
 
@@ -102,7 +103,7 @@ bop_panel.me %>%
 bop_panel.me %>%
   count(Ethnicity, Language_Questionnaire) %>%
   group_by(Ethnicity) %>%
-  mutate(percent = n / sum(n)*100) %>%
+  mutate(percent = n / sum(n) * 100) %>%
   filter(Language_Questionnaire == "Romanian")
 ```
 ```{r}
@@ -110,7 +111,7 @@ bop_panel.me %>%
 bop_panel.me %>%
   count(year, Ethnicity, Language_Questionnaire) %>%
   group_by(year, Ethnicity) %>%
-  mutate(percent = n / sum(n)*100) %>%
+  mutate(percent = n / sum(n) * 100) %>%
   filter(Language_Questionnaire == "Russian")
 ```
 
@@ -131,5 +132,5 @@ prop.table(table(bop_panel.me$Socioeconomic))
 bop_panel.me %>%
   count(Socioeconomic, Education) %>%
   group_by(Socioeconomic) %>%
-  mutate(percent = n / sum(n)*100)
+  mutate(percent = n / sum(n) * 100)
 ```
