@@ -13,66 +13,95 @@ require(tidyr)
 require(ggridges)
 ```
 
-```{r}
+```{r, include = 'false'}
+theme_set(theme_minimal() +
+  theme(
+    axis.text = element_text(size = 12),
+    axis.title = element_text(size = 12, face = "bold"),
+    legend.title = element_text(size = 12),
+    legend.text = element_text(size = 12)
+  ))
+```
+
+```{r, include = 'false'}
 language_2025 <- read.csv("Education/Raw data/institutii_2025_fixed.csv")
 language_2020 <- read.csv("Education/Raw data/institutii_2020_fixed.csv")
 ```
 
-```{r}
+```{r, include = 'false'}
 language_2025$year <- "2025"
 language_2020$year <- "2020"
 ```
 
-```{r}
+```{r, include = 'false'}
 language <- language_2020
 
 language <- language %>% 
   rbind(language_2025)
 ```
 
-```{r}
-
+```{r, include = 'false'}
 language$Language <- fct_collapse(language$Limba, 
-                                  Romanian = c("Română"),
-                                  Russian = c("Rusă"),
-                                  Bilingual_Romanian_Russian = c("Română, Rusă"),
-                                  Bilingual_Other = c("Bulgara, Rusă","Alta, Română", "Alta, Română, Rusă", "Alta, Rusă", "Bulgara, Rusă", "Engleză, Română, Rusă", "Franceză, Română", "Rusă, Ucraineana"))
+                                  "Romanian" = c("Română"),
+                                  "Russian" = c("Rusă"),
+                                  "Bilingual (Romanian & Russian)" = c("Română, Rusă"),
+                                  "Bilingual (Other languages)" = c("Bulgara, Rusă","Alta, Română", "Alta, Română, Rusă", "Alta, Rusă", "Bulgara, Rusă", "Engleză, Română, Rusă", "Franceză, Română", "Rusă, Ucraineana"))
 ```
 
 ```{r}
 language$Type <- fct_collapse(language$Tip,
-  Middle_School = c("Gimnaziu"),
-  High_School = c("Liceu"),
-  Primary_School = c("Şcoală primară", "Școală primară-grădiniță"),
-  Combined_institutions = c("Gimnaziu-grădiniță", "Liceu – grădiniță"),
-  Special_education = c("Auxiliară", 
+  "Middle School" = c("Gimnaziu"),
+  "High School" = c("Liceu"),
+  "Primary School" = c("Şcoală primară", "Școală primară-grădiniță"),
+  "Combined" = c("Gimnaziu-grădiniță", "Liceu – grădiniță"),
+  "Special Ed" = c("Auxiliară", 
                          "Pentru copii cu afecţiuni neuromotorii",
                          "Pentru copii orbi şi slab văzători",
                          "Pentru copii surzi şi hipoacuzici"))
 ```
 
 ```{r}
+language$Region <- str_to_sentence(language$Raion)
+
+language$Region <- fct_collapse(language$Region,
+                               "Anenii Noi" = "Anenii noi",
+                               "Ştefan Vodă" = "Ştefan vodă",
+                               "Găgăuzia" = "Uta gagauzia")
+```
+
+```{r, include = 'false'}
 language_counts <- language %>% 
   count(year, Language, Type) %>%
   group_by(year, Type) %>%
   mutate(pct = n / sum(n) * 100) %>%
   ungroup()
+```
 
+```{r}
+language_counts %>%
+  filter(Language == "Romanian") %>%
+  ggplot(aes(x = year, y = pct, fill = year, group = year)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~Type) +
+  labs(y = "Percent", x = "Year", color = "Language", title = "Romanian Language Schools")
+```
+
+```{r}
 language_counts %>%
   filter(Language == "Russian") %>%
   ggplot(aes(x = year, y = pct, fill = year, group = year)) +
   geom_col(position = "dodge") +
-  facet_wrap(~Type)
-  labs(y = "Percent of Schools", color = "Language") +
-  theme_minimal()
-  
+  facet_wrap(~Type) +
+  labs(y = "Percent", color = "Language", x = "Year", title = "Russian Language Schools")
+```
+
+```{r}
 language_counts %>%
-  filter(Language == "Bilingual_Romanian_Russian") %>%
+  filter(Language == "Bilingual (Romanian & Russian)") %>%
   ggplot(aes(x = year, y = pct, fill = year, group = year)) +
   geom_col(position = "dodge") +
-  facet_wrap(~Type)
-  labs(y = "Percent of Schools", color = "Language") +
-  theme_minimal()
+  facet_wrap(~Type) +
+  labs(y = "Percent of Schools", color = "Language", x = "Year", title = "Bilingual Schools (Romanian & Russian)") 
 ```
 
 ```{r}
@@ -81,21 +110,36 @@ language_counts_region <- language %>%
   group_by(year, Raion, Type) %>%
   mutate(pct = n / sum(n) * 100) %>%
   ungroup()
+```
 
+```{r}
 language_counts_region %>%
   filter(Language == "Russian") %>%
   ggplot(aes(x = year, y = pct, fill = Type, group = Type)) +
   geom_col(position = "dodge") +
-  facet_wrap(~Raion)
-  labs(y = "Percent of Schools", color = "Language") +
-  theme_minimal()
-  
+  facet_wrap(~Raion) +
+  labs(y = "Percent", color = "Language", x = "Year", 
+       title = "Romanian Language Schools by Region")
+```
+
+```{r}
 language_counts_region %>%
-  filter(Language == "Bilingual_Romanian_Russian") %>%
+  filter(Language == "Russian") %>%
   ggplot(aes(x = year, y = pct, fill = Type, group = Type)) +
   geom_col(position = "dodge") +
-  facet_wrap(~Raion)
-  labs(y = "Percent of Schools", color = "Language") +
-  theme_minimal()
+  facet_wrap(~Raion) +
+  labs(y = "Percent", color = "Language", x = "Year", 
+       title = "Russian Language Schools by Region")
+
+```
+
+```{r}
+language_counts_region %>%
+  filter(Language == "Bilingual (Romanian & Russian)") %>%
+  ggplot(aes(x = year, y = pct, fill = Type, group = Type)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~Raion) +
+  labs(y = "Percent", color = "Language", x = "Year", 
+       title = "Bilingual Schools by Region (Romanian & Russian)")
 ```
 ```

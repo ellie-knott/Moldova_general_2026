@@ -1,0 +1,28 @@
+---
+title: "Regional distance"
+output: html_document
+date: "2026-12-07"
+---
+
+
+# Distance from Chisinau
+```{r setup, include=FALSE}
+require(dplyr)
+require(geodata)
+require(sf)
+```
+
+```{r}
+moldova <- st_as_sf(gadm("MDA", level = 1, path = tempdir()))
+moldova <- st_transform(moldova, 32635)
+centroids <- st_centroid((st_geometry(moldova)))
+
+chis <- which(grepl("Chi", moldova$NAME_1))[1]
+moldova$distance <- st_distance(centroids, centroids[chis])/1000
+
+moldova$distance <- as.numeric(moldova$distance)
+```
+
+```{r}
+saveRDS(moldova, "moldova_distance.rds")
+```

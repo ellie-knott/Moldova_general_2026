@@ -1,0 +1,135 @@
+---
+title: "demographics"
+output: html_document
+date: "2026-12-03"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE, echo = TRUE)
+require(dplyr)
+require(tidyr)
+require(ggplot2)
+require(forcats)
+require(modelsummary)
+require(lubridate)
+require(survey)
+require(psych)
+```
+
+```{r loading-date}
+bop_panel <- readRDS("~/R Projects/MD General/BOP/bop_panel.rds")
+```
+
+```{r}
+# Identifiers and demographics
+vars_demographics <- c(
+  "id", "wave", "date", "Age", "Age.f", "Gender", "Ethnicity",
+  "Language_Questionnaire", "Ecology", "Education", "Socioeconomic",
+  "Macro_Region", "Weights")
+
+bop_panel$year <- year(bop_panel$date)
+```
+
+```{r}
+bop_panel <- bop_panel %>%
+  mutate(across(
+    where(~ is.character(.x) || is.factor(.x)),
+    ~ na_if(as.character(.x), "DK/NR")
+  ))
+
+bop_panel <- bop_panel %>%
+  mutate(across(
+    where(~ is.character(.x) || is.factor(.x)),
+    ~ na_if(as.character(.x), "NR")
+  ))
+
+bop_panel <- bop_panel %>%
+  mutate(across(
+    where(~ is.character(.x) || is.factor(.x)),
+    ~ na_if(as.character(.x), "DK")
+  ))
+```
+
+```{r}
+bop_panel.me <- bop_panel %>%
+  drop_na(all_of(vars_demographics))
+```
+
+```{r}
+nrow(bop_panel)
+
+nrow(bop_panel.me)
+```
+
+# Age
+```{r}
+ggplot(bop_panel.me, aes(x = factor(year), y = Age)) +
+  geom_boxplot() +
+  labs(x = "Year", y = "Age")
+```
+# Gender
+```{r}
+# overall
+prop.table(table(bop_panel.me$Gender))
+```
+
+```{r}
+# by gender
+bop_panel.me %>%
+  count(year, Gender) %>%
+  group_by(year) %>%
+  mutate(percent = n / sum(n)*100) %>%
+  filter(Gender == "Woman")
+```
+
+# Language of Survey
+```{r}
+# overall
+prop.table(table(bop_panel.me$Language_Questionnaire))
+```
+
+```{r}
+# by year
+bop_panel.me %>%
+  count(year, Language_Questionnaire) %>%
+  group_by(year) %>%
+  mutate(percent = n / sum(n)*100) %>%
+  filter(Language_Questionnaire == "Romanian")
+```
+
+```{r}
+# by ethnicity
+bop_panel.me %>%
+  count(Ethnicity, Language_Questionnaire) %>%
+  group_by(Ethnicity) %>%
+  mutate(percent = n / sum(n)*100) %>%
+  filter(Language_Questionnaire == "Romanian")
+```
+```{r}
+# by age & year
+bop_panel.me %>%
+  count(year, Ethnicity, Language_Questionnaire) %>%
+  group_by(year, Ethnicity) %>%
+  mutate(percent = n / sum(n)*100) %>%
+  filter(Language_Questionnaire == "Russian")
+```
+
+# Education
+```{r}
+# overall
+prop.table(table(bop_panel.me$Education))
+```
+
+# Socioeconomics
+```{r}
+# overall
+prop.table(table(bop_panel.me$Socioeconomic))
+```
+
+```{r}
+# socioeconomic by education
+bop_panel.me %>%
+  count(Socioeconomic, Education) %>%
+  group_by(Socioeconomic) %>%
+  mutate(percent = n / sum(n)*100)
+```
