@@ -70,15 +70,18 @@ lyceums %>%
   group_by(Macro.Region, Year) %>%
   summarise(n_schools = n(), .groups = "drop") %>%
   pivot_wider(names_from = Year, values_from = n_schools) %>%
-  kbl(caption = "Number of Schools by Region over Time")
+  kbl(caption = "Number of Schools by Region over Time") %>%
+  kable_styling(full_width = TRUE)
 ```
+
 ```{r}
 # how many schools in macro regions
 lyceums %>%
   group_by(Macro.Region, Year) %>%
   summarise(n_students = sum(Total.candidates), .groups = "drop") %>%
   pivot_wider(names_from = Year, values_from = n_students) %>%
-  kbl(caption = "Number of Students by Region over Time")
+  kbl(caption = "Number of Students by Region over Time") %>%
+  kable_styling(full_width = TRUE)
 ```
 
 # Grades
@@ -95,7 +98,8 @@ lyceums %>%
     total_students = sum(Total.candidates),
     .groups = "drop"
   ) %>%
-  kbl()
+  kbl() %>%
+  kable_styling(full_width = TRUE)
 ```
 - The highest average grade is in Chisinau (weighted and unweighted).
 - The lowest average grade is in the south (weighted) and north (unweighted).
@@ -111,7 +115,8 @@ lyceums %>%
     total_students = sum(Total.candidates),
     .groups = "drop"
   ) %>%
-  kbl()
+  kbl() %>%   
+  kable_styling(full_width = TRUE)
 ```
 
 - The highest average grade is in Romanian-language schools. The lowest average grade is in Gagauz-language schools.
@@ -127,7 +132,8 @@ lyceums %>%
     total_students = sum(Total.candidates),
     .groups = "drop"
   ) %>%
-  kbl()
+  kbl() %>%
+  kable_styling(full_width = TRUE)
 ```
 Average grades are higher in schools in urban areas than those in rural areas.
 
@@ -367,7 +373,8 @@ lyceums %>%
     total_students = sum(Total.candidates),
     .groups = "drop"
   ) %>%
-  kbl()
+  kbl() %>%
+  kable_styling(full_width = TRUE)
 ```
 - Graduation rates are between 91 and 94% by region. 
 - The highest graduation rate is in Gagauzia (weighted) and Chisinau (unweighted); excluding Transnistria.
@@ -384,7 +391,8 @@ lyceums %>%
     total_students = sum(Total.candidates),
     .groups = "drop"
   ) %>%
-  kbl()
+  kbl() %>%
+  kable_styling(full_width = TRUE)
 ```
 - The highest average grade is in Russian-language schools. The lowest graduation rate are in Gagauz and bilingual schools. 
 
@@ -398,7 +406,8 @@ lyceums %>%
     total_students = sum(Total.candidates),
     .groups = "drop"
   ) %>%
-  kbl()
+  kbl() %>%
+  kable_styling(full_width = TRUE)
 ```
 
 Graduation rates are higher in schools in urban areas than those in rural areas.
